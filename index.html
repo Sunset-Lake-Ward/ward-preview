@@ -1,0 +1,66 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content=noindex><title>Room planner • Sunset Lake Ward preview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f6;color:#19394a;font:16px/1.5 system-ui}header{background:#173c50;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center}main{max-width:1020px;margin:auto;padding:4vw}section,dialog{background:white;border:1px solid #d5e1e4;border-radius:16px;padding:clamp(15px,3vw,30px);margin-bottom:20px}dialog{width:min(94%,510px);margin:auto}dialog::backdrop{background:#102c40aa}h1,h2,p{margin:0 0 14px}h1{font: bold 36px Georgia}h2{font-size:20px}small{letter-spacing:1px;font-weight:700;color:#ffdaaa}button,input,select{font:inherit;padding:10px;border:1px solid #bdcdd4;border-radius:8px;color:inherit;background:white;max-width:100%}input,select{display:block;width:100%;margin-top:4px}button{cursor:pointer;font-weight:600;margin:4px 0}button:hover{border-color:teal}.primary{background:#096862;color:white;border:0;padding:12px 19px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:12px;margin-bottom:16px}label{font-weight:600;font-size:14px}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{padding:12px;text-align:left;border-bottom:1px solid #dfe8ec}th{background:#eaf3f3;font-size:14px}dialog button{width:100%}#warning{background:#fff1da;padding:16px;border-radius:10px}article{border-top:1px solid #cadade;padding:12px 0}input[type=checkbox]{display:inline;width:auto}summary{cursor:pointer;font-weight:600}details{margin-top:16px}
+</style>
+<header><b>Sunset Lake Ward</b><small>PREVIEW</small></header>
+<main><h1>Room planner</h1><p>Try the sample Wednesday conflict. Nothing is sent or saved outside this tab.</p>
+<section><h2>Plan an activity</h2><form id=booking><div class=grid>
+<label>Organization / group<select id=group><option>Ward Wide · Activities</option><option>Ward Missionaries</option><option>Primary · Activity Days 1</option><option>Primary · Activity Days 2</option><option>Primary · Activity Days 3</option></select></label>
+<label>Room<select id=room><option>Gym</option><option>Gym (Chapel Side)</option><option>Gym (Platform Side)</option><option>Primary Room</option><option>Room 104</option><option>Relief Society Room</option></select></label>
+<label>Date<input required type=date id=day value=2027-01-20></label>
+<label>Start (Eastern)<input required type=time id=begin value=19:00></label><label>End (Eastern)<input required type=time id=finish value=20:00></label></div>
+<button class=primary>Check availability</button> <button type=button onclick="location.reload()">Reset demo</button></form><div role=status id=result></div></section>
+<section><h2>Standing assignments</h2><div style="overflow:auto"><table><thead><tr><th>Organization<th>Subgroup<th>Room<th>Pattern<th>Time</tr></thead><tbody id=rows></tbody></table></div>
+<details><summary>Leadership notifications</summary><p>Sample roles to notify together for exception requests and courtesy updates</p><div id=roles></div></details></section>
+<section><h2>Requests &amp; history</h2><div id=log aria-live=polite>No requests yet.</div></section></main>
+<dialog id=conflict><h2>Room scheduling conflict</h2><p id=warning></p><p id=recipients></p>
+<button onclick="showChoices()">Choose another available room</button><button onclick="panelMode(true)">I already have approval</button><button onclick="panelMode(false)">I need help getting approval</button>
+<div id=choices></div><form id=decision hidden><label><span id=promptText></span><input required pattern=".*\S.*" id=reason maxlength=100></label><label id=confirmLine><input id=confirmed type=checkbox> I coordinated with the affected group.</label><button class=primary id=submitChoice></button></form>
+<button onclick="conflict.close()">Cancel</button></dialog>
+<script>
+const el=id=>document.getElementById(id);
+const [group,room,day,begin,finish,conflict,decision,choices,reason,confirmed,log,roles]=['group','room','day','begin','finish','conflict','decision','choices','reason','confirmed','log','roles'].map(el);
+const rules=[['Young Men','Deacons Quorum','Gym',3,'Weekly',19,20],['Primary','Activity Days 1','Primary Room',3,'1st & 3rd',19,20],['Primary','Activity Days 2','Room 104',3,'1st & 3rd',19,20],['Relief Society','All','Relief Society Room',0,'2nd & 4th',11,12]];
+const time=h=>(h%12||12)+' '+(h>=12?'PM':'AM');
+for(const [org,sub,r,w,p,a,b] of rules){const row=el('rows').insertRow();for(const value of [org,sub,r,p+(w?' Wed':' Sun'),time(a)+' – '+time(b)])row.insertCell().textContent=value}
+for(const name of ['Group advisers','Organization presidency','Bishopric'])roles.innerHTML+='<label style="display:block"><input type=checkbox checked value="'+name+'"> '+name+'</label>';
+function match(r,d,a,b){
+ const dt=new Date(d+'T12:00:00'),week=Math.ceil(dt.getDate()/7);
+ return rules.find(([,sub,space,w,p,s,e])=>(space===r||space==='Gym'&&r.startsWith('Gym ('))&&dt.getDay()===w&&(p==='Weekly'||p.includes(String(week)))&&a<e+':00'&&b>s+':00');
+}
+let current,override;
+el('booking').onsubmit=e=>{
+ e.preventDefault();const d=day.value,a=begin.value,b=finish.value,r=room.value,out=el('result');
+ if(b<=a){out.textContent='Choose an end time after the start.';return}
+ const hit=match(r,d,a,b);
+ if(!hit){out.textContent='Available against the sample standing assignments.';return}
+ out.textContent='';const notify=[...roles.querySelectorAll(':checked')].map(i=>i.value).join(', ');
+ if(!notify){out.textContent='Select at least one leadership role under Standing assignments.';return}
+ current={label:group.value+' · '+r+' · '+d+' · '+a+'–'+b+' ET',notify,hit};
+ el('warning').textContent=hit[2]+' is reserved by '+hit[0]+' / '+hit[1]+' on '+d+' from '+time(hit[5])+' to '+time(hit[6])+'.';
+ el('recipients').textContent='Would notify together — '+notify;
+ decision.hidden=true;choices.replaceChildren();conflict.showModal();
+};
+function showChoices(){
+ decision.hidden=true;choices.replaceChildren();
+ for(const opt of room.options)if(!match(opt.value,day.value,begin.value,finish.value)){
+ const btn=document.createElement('button');btn.textContent=opt.value;btn.onclick=()=>{room.value=opt.value;conflict.close();el('booking').requestSubmit()};choices.append(btn)}
+}
+function panelMode(approved){
+ override=approved;choices.replaceChildren();decision.hidden=false;decision.reset();
+ el('promptText').textContent=approved?'Who approved it? Use a sample name.':'Why do you need this room?';
+ el('confirmLine').hidden=!approved;confirmed.required=approved;
+ el('submitChoice').textContent=approved?'Override this date only':'Request help for this date';reason.focus()
+}
+decision.onsubmit=e=>{
+ e.preventDefault();const item=current,note=reason.value.trim(),card=document.createElement('article');
+ if(!log.children.length)log.replaceChildren();log.prepend(card);
+ function draw(state){
+ card.replaceChildren();const title=document.createElement('b');title.textContent=state+' · '+item.label;card.append(title);
+ const desc=document.createElement('p');desc.textContent=item.hit[1]+' · '+(overrideAtCreation?'Approved by ':'Reason — ')+note+' · Simulated notice to '+item.notify;card.append(desc);
+ for(const action of state==='Pending'?['Approve','Decline']:['Override recorded','Approved'].includes(state)?['Reverse']:[]){
+ const btn=document.createElement('button');btn.textContent='Simulate '+action.toLowerCase();btn.onclick=()=>draw(({Approve:'Approved',Decline:'Declined',Reverse:'Reversed'})[action]);card.append(btn)}
+ }
+ const overrideAtCreation=override;draw(override?'Override recorded':'Pending');conflict.close();card.scrollIntoView({block:'center'})
+}
+</script></html>
