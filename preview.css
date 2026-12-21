@@ -40,3 +40,16 @@ body{overflow-wrap:anywhere}body.editor-page .editor-main{width:min(1400px,97%);
 #dashboardCard #activityReportPanel{padding-top:8px}
 #dashboardCard .activity-detail .activity-invitations{padding:8px}
 }
+#activityReportPanel .activity-table th .colPick,#activityReportPanel .activity-table .roomPick{float:right;display:inline-block;border:0;background:#d5e9e8;color:#104455;min-width:29px;min-height:27px;border-radius:5px;padding:2px 6px;font:bold 14px system-ui;cursor:pointer}
+#activityReportPanel .activity-table td[data-grid-id="3"]{position:relative;padding-right:48px}
+#activityReportPanel .activity-table td .roomPick{position:absolute;right:3px;top:50%;transform:translateY(-50%)}
+#activityReportPanel .activity-table .roomPick.occupied{background:#ffdf9f;color:#763c00}
+#activityReportPanel .activity-table th[data-grid-id]{white-space:nowrap;vertical-align:middle}
+dialog.gridPicker{position:fixed;inset:auto;margin:0;width:min(315px,96vw);max-height:76dvh;overflow:auto;border:1px solid #adcac7;border-radius:13px;padding:9px;background:white;box-shadow:0 10px 36px #12334442;color:#173b51;font:15px/1.4 system-ui}
+.gridPicker::backdrop{background:#132f431c}
+.gridPicker button,.gridPicker>div{display:block;width:100%;text-align:left;padding:10px;border:none;border-radius:6px;background:white;color:inherit;font:inherit}
+.gridPicker button{cursor:pointer;border-bottom:1px solid #e2eeee}
+.gridPicker button:hover,.gridPicker button:focus{background:#e4f4ef}
+.gridPicker .pickTop{display:flex;align-items:center;justify-content:space-between;font-weight:bold;background:#eaf3f3}
+.gridPicker .pickTop button{width:auto;padding:0 10px;font-size:22px}
+.gridPicker .pickWarn{background:#fff1d9;color:#723e0e;margin:4px 0}

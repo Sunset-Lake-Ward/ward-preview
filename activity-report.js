@@ -1,3 +1,4 @@
+import {checkSchedule,validTime} from './availability.mjs';
 import {rooms, reservationNote, roomSuggestion} from './meetinghouse-rooms.mjs';
 import {planRows,draftRows} from './youth-grid.mjs';
 import {mayEditActivity,participates,AUDIENCES,HOST_GROUPS,reportRows,groupLabel,printableReport,invitedNames,activityDate} from './activity-report-options.mjs?v=org5';
@@ -11,7 +12,7 @@ function setup(){
  const panel=document.createElement('section');panel.id='activityReportPanel';panel.className='workspace-panel';panel.hidden=true;
  panel.innerHTML=`<div class="manager-heading"><h2 tabindex="-1">Activity Report</h2><button class="button secondary" type="button" data-refresh>Refresh</button></div>
  <p><a href="#rooms">Rooms by organization</a></p><p class="activity-report-help">Select activities to edit or publish. Open an activity to change its details. Times are Eastern. Website edits do not change Church Calendar reservations.</p>
- <div class="activity-toolbar"><details class="sheet-columns"><summary>Columns</summary><div></div></details><label>Show<select data-view><option value="upcoming">Upcoming</option><option value="pending">Pending</option><option value="closed">Archived / past</option><option value="all">All activities</option></select></label><label>Organization<select data-org></select></label><label>From<input type="date" data-from></label><label>Through<input type="date" data-to></label><label>Sort<select data-sort><option value="month">By Month</option><option value="date_asc">Earliest First</option><option value="date_desc">Latest First</option><option value="organization">By Auxiliary</option></select></label><label>Search<input data-search placeholder="Activity or details"></label><button class="button" type="button" data-new>Add activity</button><button class="button secondary" type="button" data-sync-review>Calendar matches</button><button class="button secondary" type="button" data-review>Review duplicates</button><button class="button secondary" type="button" data-add>Bulk add activities</button><button type="button" class="button secondary" data-pattern>Select by pattern</button><button type="button" class="button secondary" data-fill-room hidden></button><button type="button" class="button secondary" data-clear-rows hidden>Clear selection</button><button class="button secondary" type="button" data-edit-selected>Edit selected</button><button class="button secondary" type="button" data-save>Save all changes</button><button class="button" type="button" data-publish>Publish selected</button><button class="button secondary" type="button" data-archive-checked>Archive checked</button><button class="button secondary" type="button" data-print>Print report</button></div>
+ <div class="activity-toolbar"><label>Show<select data-view><option value="upcoming">Upcoming</option><option value="pending">Pending</option><option value="closed">Archived / past</option><option value="all">All activities</option></select></label><label>Organization<select data-org></select></label><label>From<input type="date" data-from></label><label>Through<input type="date" data-to></label><label>Sort<select data-sort><option value="month">By Month</option><option value="date_asc">Earliest First</option><option value="date_desc">Latest First</option><option value="organization">By Auxiliary</option></select></label><label>Search<input data-search placeholder="Activity or details"></label><button class="button" type="button" data-new>Add activity</button><button class="button secondary" type="button" data-sync-review>Calendar matches</button><button class="button secondary" type="button" data-review>Review duplicates</button><button class="button secondary" type="button" data-add>Bulk add activities</button><button type="button" class="button secondary" data-pattern>Select by pattern</button><button type="button" class="button secondary" data-fill-room hidden></button><button type="button" class="button secondary" data-clear-rows hidden>Clear selection</button><button class="button secondary" type="button" data-edit-selected>Edit selected</button><button class="button secondary" type="button" data-save>Save all changes</button><button class="button" type="button" data-publish>Publish selected</button><button class="button secondary" type="button" data-archive-checked>Archive checked</button><button class="button secondary" type="button" data-print>Print report</button></div>
  <div class="leader-calendar" hidden><div class="leader-month-controls"><button type="button" class="button secondary" data-month-prev aria-label="Previous month">Previous</button><h3 data-month-title></h3><button type="button" class="button secondary" data-month-next aria-label="Next month">Next</button></div><p>Choose a date to add an activity, or an event to edit its details. Unpublished activities stay private until published.</p><div data-month-grid class="leader-month-grid"></div></div><p role="status" aria-live="polite" data-status></p><div class="calendar-key"><strong>Key</strong><span>Blank = Website</span><span class="origin-church">● Church = Church calendar</span><span>↔ Linked = both calendars</span><span>⚠ Review = tap for details</span></div><div class="activity-table-wrap"><table class="activity-table"><thead><tr><th><input type="checkbox" data-all aria-label="Select visible activities"></th><th>Activity</th><th>Information</th><th>Links</th><th>Status &amp; actions</th></tr></thead><tbody></tbody></table></div>
  <dialog class="activity-detail calendar-review" data-sync-panel><form method="dialog"><button class="button">Close</button></form><h3>Calendar matches</h3><p>Linked listings use website details and fill gaps from the Church calendar. Reservations stay on the Church calendar. Drafts remain private.</p><p role="status" data-sync-message></p><div data-sync-items></div></dialog>
  <dialog class="activity-detail" data-audit><form method="dialog"><button class="button">Close</button><h3>Possible duplicates</h3><p>Similar titles on the same date may be separate activities. Check both before archiving a copy in the report. This does not cancel a Church reservation.</p><div data-pairs></div></form></dialog>
@@ -329,7 +330,9 @@ function setup(){
    e.target.closest('.sheet-clock').querySelector('span').textContent=clockLabel(e.target.value);
   }
   if(slots.delete(key))rows.push(r);
-  if(field==='time')r.start=r.start.slice(0,11)+e.target.value;else r[field]=e.target.value;
+  if(field==='time'){const next=r.start.slice(0,11)+e.target.value;
+ if(r.end&&r.end>r.start)r.end=new Date(Date.parse(r.end+'Z')+Date.parse(next+'Z')-Date.parse(r.start+'Z')).toISOString().slice(0,16);
+ r.start=next}else r[field]=e.target.value;
   r.dirty=true;r.error=false;r.message='Unsaved changes';
   tr.classList.add('activity-dirty');
   tr.querySelector('.activity-row-status').textContent='Unsaved';
@@ -365,7 +368,7 @@ function setup(){
   $('[data-all]').hidden=compact;
   for(const key of ['sort'])$('[data-'+key+']').closest('label').hidden=compact;
   for(const key of ['archive-checked'])$('[data-'+key+']').hidden=!compact;
-  $('.sheet-columns').hidden=calendarView;
+
   $('.manager-heading h2').textContent=calendarView?'Leadership Calendar':'Activity Report';
   for(const key of ['add','new','edit-selected','save'])$('[data-'+key+']').hidden=calendarView;
 
@@ -476,7 +479,7 @@ const signup=signups.find(x=>x.id===$('[data-detail-signup]').value&&x.auxiliary
  });
  $('[data-detail-host]').addEventListener('change',updateRoomSuggestion);
  $('[data-detail-location]').addEventListener('input',updateRoomSuggestion);
- function openDetails(r){detailKey=r.key;
+ function openDetails(r){detailKey=r.key;window.detailEventKey=r.key;
   $('[data-event-flyer]').value='';
   $('[data-event-flyer]').disabled=!canEdit(r);
   const flyerLink=$('[data-current-flyer]');
@@ -546,27 +549,93 @@ fillHosts(r);$('[data-invited]').innerHTML=AUDIENCES.map(([value,label])=>`<labe
   for (const field of box.querySelectorAll('[name]')) field.value = row[field.name] || '';
   box.querySelector('[name=location]').placeholder = roomSuggestion(roomDefaults,row.auxiliary_slug,row.audience_name) || 'Location';
  }
- const menu=$('.sheet-columns div');
- const pref='ward.activity.columns.'+(matchMedia('(max-width:700px)').matches?'phone':'desktop');
- let omitted=[];
- try{const saved=JSON.parse(localStorage.getItem(pref));if(Array.isArray(saved))omitted=saved;}catch{}
- menu.innerHTML=['Time','Location','Host','Invited','Status'].map((name,i)=>
-  `<label><input type="checkbox" value="${i+3}" ${omitted.includes(i+3)?'':'checked'}>${name}</label>`).join('')+'<button class="button secondary" type="button">Show all</button>';
- function applyColumns(){
-  const table=$('.activity-table');
-  for(const row of table.rows){
-   if(row.cells.length===1){row.cells[0].colSpan=8-omitted.length;continue;}
-   for(let i=3;i<=7;i++)row.cells[i-(row.parentElement===table.tHead?0:1)]?.classList.toggle('sheet-hide',omitted.includes(i));
-  }
-  table.style.minWidth=Math.max(490,1180-omitted.length*138)+'px';
+ window.previewRows=()=>rows;
+ const labels=['Date','Activity','Time (ET)','Location','Host','Invited','Status','Edit'];
+ const pref='preview.grid.v6.'+(matchMedia('(max-width:700px)').matches?'phone':'desktop');
+ const defaults=()=>({order:[0,1,2,3,4,5,6,7],hidden:[],short:false});
+ let view=defaults();
+ try{const v=JSON.parse(localStorage.getItem(pref));if(v?.order?.slice().sort().join('')==='01234567'&&Array.isArray(v.hidden))view=v}catch{}
+ const popup=document.createElement('dialog');
+ popup.className='gridPicker';document.body.append(popup);
+ popup.addEventListener('click',e=>{if(e.target===popup){const b=popup.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)popup.close()}});
+ function pick(anchor,title){
+  popup.replaceChildren();const top=document.createElement('div');top.className='pickTop';top.textContent=title;
+  const close=document.createElement('button');close.textContent='×';close.setAttribute('aria-label','Close');close.onclick=()=>popup.close();top.append(close);popup.append(top);
+  popup.setAttribute('aria-label',title);
+  return {add(text,fn,style=''){const b=document.createElement(fn?'button':'div');b.textContent=text;b.className=style;if(fn)b.onclick=()=>{popup.close();fn()};popup.append(b)},show(){
+   const r=anchor.getBoundingClientRect();popup.style.left=Math.max(5,Math.min(r.left,innerWidth-325))+'px';popup.style.top='0px';popup.showModal();popup.scrollTop=0;popup.style.top=Math.max(6,Math.min(innerHeight-popup.offsetHeight-6,r.bottom+3))+'px'
+  }};
  }
- menu.onchange=()=>{
-  omitted=[...menu.querySelectorAll('input:not(:checked)')].map(c=>+c.value);
-  try{localStorage.setItem(pref,JSON.stringify(omitted));}catch{}
-  applyColumns();
- };
- menu.querySelector('button').onclick=()=>{menu.querySelectorAll('input').forEach(c=>c.checked=true);menu.onchange();};
- panel.addEventListener('click',e=>{if(!e.target.closest('.sheet-columns'))menu.parentElement.open=false;});
+ function columnPicker(anchor,id){
+  const p=pick(anchor,labels[id]+' column');
+  function action(text,fn){p.add(text,()=>{fn();try{localStorage.setItem(pref,JSON.stringify(view))}catch{}applyColumns()})}
+  if(id===0)action(view.short?'Show weekday and date':'Show short dates',()=>view.short=!view.short);
+  if(id>=2&&id<=6){
+   action('Hide '+labels[id],()=>view.hidden.push(id));
+   for(const j of [2,3,4,5,6])if(j!==id)action((view.hidden.includes(j)?'Replace with ':'Swap with ')+labels[j],()=>{
+    const a=view.order.indexOf(id),b=view.order.indexOf(j);view.order[a]=j;view.order[b]=id;
+    if(view.hidden.includes(j))view.hidden=view.hidden.map(x=>x===j?id:x)
+   })
+  }
+  for(const j of view.hidden)action('Show '+labels[j],()=>view.hidden=view.hidden.filter(x=>x!==j));
+  if(view.hidden.length)action('Show all columns',()=>view.hidden=[]);
+  action('Reset column layout',()=>view=defaults());p.show()
+ }
+ function applyColumns(){
+  const table=$('.activity-table'),widths=[view.short?102:150,230,135,210,168,166,155,130];
+  for(const row of table.rows){
+   if(row.cells.length===1){row.cells[0].colSpan=8-view.hidden.length;continue}
+   const head=row.parentElement===table.tHead,cells=[...row.cells].slice(head?1:0);
+   cells.forEach((cell,i)=>{if(!cell.dataset.gridId)cell.dataset.gridId=String(i)});
+   for(const id of view.order){
+    const c=cells.find(x=>+x.dataset.gridId===id);if(!c)continue;
+    row.append(c);c.classList.toggle('sheet-hide',view.hidden.includes(id));
+    if(head){
+     c.style.width=id===1?'auto':widths[id]+'px';c.textContent=labels[id];
+     if(id!==7){
+      const btn=document.createElement('button');btn.className='colPick';btn.type='button';btn.setAttribute('aria-label',labels[id]+' column options');btn.textContent=(id===1&&view.hidden.length?'Show '+view.hidden.length+' ':'')+'▾';btn.onclick=()=>columnPicker(btn,id);c.append(btn)
+     }
+    }else if(id===0){
+     const span=c.querySelector('[data-pick] span');if(span){span.dataset.full??=span.textContent;span.textContent=view.short?span.dataset.full.split(', ').at(-1):span.dataset.full}
+    }else if(id===3){
+     const input=c.querySelector('input');if(input&&!c.querySelector('.roomPick')){
+      const btn=document.createElement('button');btn.type='button';btn.className='roomPick';btn.textContent='▾';btn.setAttribute('aria-label','Available rooms');btn.onclick=()=>chooseRoom(input);c.append(btn);
+      input.addEventListener('click',()=>{if(roomReason(input,input.value))chooseRoom(input)});
+      input.addEventListener('change',()=>{if(roomReason(input,input.value)&&!popup.open)chooseRoom(input)});
+     }
+    }
+   }
+  }
+  table.style.setProperty('min-width',widths.reduce((n,v,i)=>n+(view.hidden.includes(i)?0:v),0)+'px','important');flagRooms()
+ }
+ function rowFor(input){const key=input.closest('tr').dataset.key;return slots.get(key)||rows.find(x=>x.key===key)}
+ function roomReason(input,name){
+  const r=rowFor(input);if(!r||!name)return '';
+  return checkSchedule(r,name,rows)
+ }
+ function flagRooms(){
+  for(const input of tbody.querySelectorAll('[data-inline=location]')){
+   const why=roomReason(input,input.value);const b=input.closest('td').querySelector('.roomPick');if(!b)continue;
+   b.textContent=why?'⚠ ▾':'▾';b.title=why||'Available rooms';b.classList.toggle('occupied',!!why);input.title=why||input.value
+  }
+ }
+ function chooseRoom(input){
+  const r=rowFor(input);if(!r)return;
+  const why=roomReason(input,input.value),p=pick(input,'Available rooms');
+  if(why)p.add(why,null,'pickWarn');
+  if(!validTime(r))p.add('Set the start and end times in Details to check rooms.',null,'pickWarn');
+  else{
+   p.add(r.start.slice(0,10)+' · '+clockLabel(r.start.slice(11,16))+' – '+clockLabel(r.end.slice(11,16))+' ET');
+   const busy=[];
+   for(const [name] of rooms.slice(1)){
+    const reason=roomReason(input,name);
+    if(reason)busy.push(reason);else p.add(name,()=>{input.value=name;input.dispatchEvent(new Event('input',{bubbles:true}));flagRooms()})
+   }
+   if(busy.length){p.add('Unavailable',null,'pickTop');for(const reason of busy)p.add(reason,null,'pickWarn')}
+  }
+  p.add('Open activity details',()=>openDetails(r));p.show()
+ }
+ tbody.addEventListener('input',e=>{if(e.target.dataset.inline)flagRooms()});
  function addHandles(box){
   for(const label of box.querySelectorAll('label')){
    const field=label.querySelector('[name]');

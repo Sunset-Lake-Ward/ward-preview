@@ -1,3 +1,4 @@
+import {checkSchedule} from './availability.mjs';
 import {rooms as roomList} from './meetinghouse-rooms.mjs';
 
 const el=id=>document.getElementById(id);
@@ -9,7 +10,10 @@ for(const x of rules){const row=el('rows').insertRow();for(const value of [...na
 for(const name of ['Group advisers','Organization presidency','Bishopric'])roles.innerHTML+='<label style="display:block"><input type=checkbox checked value="'+name+'"> '+name+'</label>';
 function match(r,d,a,b){
 const x=rules.find(x=>overlaps(x,r,a,b)&&occurs(x,d)&&group.value!==names(x).filter(n=>n!=='All').join(' · '));
-return x?[...names(x),x.room,x.day,pattern(x),x.start,x.end]:null
+if(x)return [...names(x),x.room,x.day,pattern(x),x.start,x.end];
+const [org,sub]=group.value.split(' · ');
+const reason=checkSchedule({key:fromDetails?window.detailEventKey:null,auxiliary_slug:orgs.find(o=>o.name===org)?.slug,audience_name:sub,start:d+'T'+a,end:d+'T'+b},r,window.previewRows?.()||[]);
+return reason?['Activity',reason.slice(r.length+3),r,0,'',a,b]:null
 }
 let current,override,fromDetails=false;
 el('booking').onsubmit=e=>{
@@ -20,7 +24,7 @@ el('booking').onsubmit=e=>{
  out.textContent='';const notify=[...roles.querySelectorAll(':checked')].map(i=>i.value).join(', ');
  if(!notify){out.textContent='Select at least one leadership role under Standing assignments.';return}
  current={label:group.value+' · '+r+' · '+d+' · '+a+'–'+b+' ET',notify,hit};
- el('warning').textContent=hit[2]+' is reserved by '+hit[0]+' / '+hit[1]+' on '+d+' from '+time(hit[5])+' to '+time(hit[6])+'.';
+ el('warning').textContent=hit[0]==='Activity'?r+' overlaps '+hit[1]+' during this time.':hit[2]+' is reserved by '+hit[0]+' / '+hit[1]+' on '+d+' from '+time(hit[5])+' to '+time(hit[6])+'.';
  el('recipients').textContent='Would notify together — '+notify;
  decision.hidden=true;choices.replaceChildren();conflict.showModal();
 };
