@@ -1,0 +1,60 @@
+#findPeoplePanel .manager-heading{gap:1rem;flex-wrap:wrap}
+#findPeopleHeading:focus{outline:2px solid #176e61;outline-offset:5px}
+#peopleGroupCounts{overflow-x:auto}
+.people-count-table{width:100%;border-collapse:collapse;margin-top:1rem;font:inherit}
+.people-count-table caption{text-align:left;font-weight:700;margin-bottom:.5rem}
+.people-count-table th,.people-count-table td{text-align:left;padding:.85rem .6rem;border-bottom:1px solid #d9e2e3;vertical-align:top}
+.people-count-table thead{background:#edf4f3}
+.people-count-table tbody th{font-weight:600}
+.people-count-table td{text-align:center;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.people-count-table th,.people-count-table td{padding:.7rem .35rem;font-size:.9rem}.people-count-table th:first-child{width:50%}}
+.people-group-button{border:0;background:transparent;color:#14566a;text-align:left;font:inherit;font-weight:600;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.people-group-button:hover{color:#0f2d4a}
+.people-group-button:focus-visible{outline:2px solid #176e61;outline-offset:4px}
+#peopleParticipants{margin-top:2rem;padding-top:1.25rem;border-top:1px solid #d9e2e3;scroll-margin-top:1rem}
+.people-group-label{display:block;font-weight:600;margin-bottom:.35rem}
+#peopleGroupSelect{width:100%;max-width:32rem;padding:.75rem;border:1px solid #a9bfc5;border-radius:8px;background:#fff;color:#0f2d4a;font:inherit}
+.people-roster{list-style:none;margin:1rem 0;padding:0;display:grid;gap:.75rem}
+.people-roster li{border:1px solid #d9e2e3;border-radius:10px;padding:1rem;overflow-wrap:anywhere}
+.people-roster p{margin:.35rem 0;line-height:1.5}
+.people-preference{color:#526973;font-size:.95rem}
+.people-update-status{font-weight:600}
+.people-pagination{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+.people-pagination[hidden],#peopleParticipants[hidden]{display:none}
+.people-manage {margin:1.5rem 0;padding:1rem;border:1px solid #cddcde;border-radius:12px}
+.people-manage summary {cursor:pointer;font-weight:700;padding:.6rem 0}
+.people-management-list {list-style:none;padding:0}
+.people-management-list>li,.people-suggestion {border-bottom:1px solid #d8e2e3;padding:1rem 0;overflow-wrap:anywhere}
+.people-edit-form,.people-edit-field {display:grid;gap:.5rem;margin:.8rem 0}
+.people-edit-field input,.people-edit-field textarea,.people-edit-field select,.people-suggestion select {width:100%;max-width:100%;box-sizing:border-box;padding:.7rem;border:1px solid #9eb7be;border-radius:6px;background:white;color:#0f2d4a;font:inherit}
+.people-actions {display:flex;flex-wrap:wrap;gap:.7rem;margin:.8rem 0}
+.people-suggestion h4 {margin:.3rem 0;font-size:1.1rem}
+/* One table, contextual actions and one form at a time. */
+.people-management-toolbar {display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin:1rem 0}
+.people-show-archived {display:flex;align-items:center;gap:.5rem;font-size:.9rem}
+.people-show-archived input {width:auto}
+.people-action-select {box-sizing:border-box;max-width:100%;width:8rem;padding:.45rem;border:1px solid #b8cdd1;border-radius:6px;background:white;color:#0f2d4a;font:inherit;font-size:.9rem}
+.people-count-table .people-row-actions {text-align:right;white-space:nowrap}
+.people-manage {border:0;border-top:1px solid #d9e2e3;border-radius:0;padding:1rem 0;margin:1.5rem 0}
+.people-manage h3 {margin:.5rem 0}
+.people-filter-label {display:flex;align-items:center;gap:.5rem;font-size:.9rem}
+.people-filter-label select {background:white;color:#0f2d4a;border:1px solid #b8cdd1;border-radius:6px;padding:.45rem;max-width:100%;font:inherit}
+.people-suggestion-table {width:100%;border-collapse:collapse;table-layout:fixed}
+.people-suggestion-table caption {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.people-suggestion-table th,.people-suggestion-table td {padding:.8rem .5rem;border-bottom:1px solid #d9e2e3;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.people-suggestion-table th:last-child,.people-suggestion-table td:last-child {width:8rem;text-align:right}
+.people-action-dialog {box-sizing:border-box;width:min(34rem,calc(100vw - 2rem));max-height:85vh;overflow:auto;border:1px solid #cddcde;border-radius:14px;padding:1.5rem;background:white;color:#0f2d4a;box-shadow:0 12px 50px #0f2d4a33}
+.people-action-dialog::backdrop {background:#102a3699}
+.people-action-dialog h3 {margin-top:0}
+.people-action-dialog .people-edit-form button {justify-self:start}
+#peopleGroupSelect[hidden] {display:none}
+@media(max-width:600px){.people-count-table th:first-child{width:auto}.people-count-table th,.people-count-table td {padding:.65rem .25rem;font-size:.8rem}.people-action-select {width:5.6rem;font-size:.8rem}.people-count-table thead th:nth-child(2),.people-count-table thead th:nth-child(3){overflow-wrap:anywhere}.people-suggestion-table th:last-child,.people-suggestion-table td:last-child{width:5.6rem}}
+#findPeoplePanel .people-action-select {min-width:0}
+
+.people-suggestion-archive {margin-top:1.25rem;border-top:1px solid #d9e2e3;padding-top:.6rem}
+.people-suggestion-archive>summary {font-weight:600;cursor:pointer;padding:.65rem 0}
+.people-suggestion-archive .people-filter-label {flex-wrap:wrap;margin:.6rem 0}
+
+.people-roster-grid { overflow-x: auto; }
+.people-roster-grid table { min-width: 560px; }
+#findPeoplePanel .people-roster-grid :is(th,td) { padding: 5px 8px; overflow-wrap: anywhere; }

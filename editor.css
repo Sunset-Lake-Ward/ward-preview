@@ -1,0 +1,53 @@
+.editor-page{min-height:100vh;display:flex;flex-direction:column;background:linear-gradient(145deg,#f7efe1 0,#f9f3e6 48%,#e7f0ee 100%)}
+.back-home{color:var(--navy);font-weight:700;text-decoration:none}.back-home:hover{color:var(--sun)}
+.editor-main{width:min(100% - 32px,620px);margin:auto;padding:72px 0}
+.login-card{background:#fff;border:1px solid #d9e1df;border-radius:24px;padding:clamp(26px,5vw,46px);box-shadow:0 24px 65px #0f2d4a18}
+.login-card h1{font:700 clamp(32px,6vw,46px)/1.12 "Libre Baskerville",serif;color:var(--navy);margin:0 0 16px}
+.intro,.help-copy,.denied-card p{color:var(--muted)}.intro{font-size:18px;margin-bottom:28px}.help-copy{font-size:14px;margin:18px 0 0}
+#loginForm label{display:block;color:var(--navy);font-weight:700;margin-bottom:7px}
+#loginForm input{display:block;width:100%;min-height:50px;border:1px solid #aebdbc;border-radius:10px;padding:10px 13px;background:#fff;color:var(--ink);font-size:17px}
+#loginForm input:focus{outline:3px solid #e6b85c66;border-color:var(--blue)}
+#loginForm .button{width:100%;margin-top:14px;min-height:50px}
+.google-button{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:52px;border:1px solid #aebdbc;border-radius:10px;background:#fff;color:var(--navy);font:700 16px "Source Sans 3",sans-serif;cursor:pointer}.google-button:hover{background:#f7faf9;border-color:var(--blue)}.google-button span{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#fff;color:#4285f4;font:700 18px Arial,sans-serif}.sign-in-divider{display:flex;align-items:center;gap:12px;margin:22px 0;color:var(--muted);font-size:13px}.sign-in-divider::before,.sign-in-divider::after{content:"";height:1px;background:var(--line);flex:1}.sign-in-divider span{white-space:nowrap}
+.status{display:none;margin-top:18px;padding:13px 15px;border-radius:10px;background:var(--mist);color:var(--navy)}.status.visible{display:block}.status.error{background:#fff0ed;color:#8a3028}
+.signed-in-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}.signed-in-heading h1{font-size:34px}
+.text-button{border:0;background:transparent;color:var(--blue);font-weight:700;cursor:pointer;padding:8px}
+.access-summary{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0}.access-summary div{border:1px solid var(--line);background:var(--mist);border-radius:12px;padding:15px}.access-summary small,.access-summary strong{display:block}.access-summary small{color:var(--muted);margin-bottom:4px}.access-summary strong{color:var(--navy)}
+.next-step{border-top:1px solid var(--line);padding-top:24px}.next-step h2{font:700 21px/1.35 "Libre Baskerville",serif;color:var(--navy);margin:0 0 8px}.next-step p{color:var(--muted);margin:0}
+.people-manager{border-top:1px solid var(--line);margin-top:28px;padding-top:28px}.people-manager h2{font:700 26px/1.25 "Libre Baskerville",serif;color:var(--navy);margin:0 0 20px}.invite-form{display:grid;grid-template-columns:1fr 1fr;gap:14px}.invite-form label{color:var(--navy);font-weight:700;font-size:14px}.invite-form input,.invite-form select{display:block;width:100%;min-height:46px;margin-top:6px;border:1px solid #aebdbc;border-radius:9px;padding:9px 11px;background:#fff;color:var(--ink)}.invite-form .button{grid-column:1/-1;min-height:48px}.people-list{display:grid;gap:10px;margin-top:24px}.person-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(120px,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:13px}.person-row strong,.person-row small{display:block}.person-row strong{color:var(--navy)}.person-row small{color:var(--muted);overflow-wrap:anywhere}.person-access{color:var(--blue);font-size:14px}.remove-access{border:1px solid #d9aaa4;background:#fff;color:#8a3028;border-radius:8px;padding:7px 10px;font-weight:700;cursor:pointer}.inactive-person{opacity:.62}.inactive-person .remove-access{display:none}
+.denied-card .button{margin-top:15px}.editor-page footer{margin-top:auto}
+.workspace-card{width:min(100%,980px)}.editor-main:has(.workspace-card:not([hidden])){width:min(100% - 32px,980px)}
+.workspace-tabs{display:flex;gap:7px;overflow:auto;border-bottom:1px solid var(--line);margin:28px 0 0}.workspace-tab{border:0;border-bottom:3px solid transparent;background:transparent;color:var(--muted);font-weight:700;padding:12px 15px;white-space:nowrap;cursor:pointer}.workspace-tab.active{color:var(--navy);border-bottom-color:var(--sun)}
+.workspace-panel{padding-top:27px}.workspace-panel h2,.people-manager h2{font:700 27px/1.25 "Libre Baskerville",serif;color:var(--navy);margin:0}.manager-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}.compact{min-height:42px;padding:9px 16px}
+.content-form{display:grid;grid-template-columns:1fr 1fr;gap:15px;border:1px solid var(--line);border-radius:16px;background:#f8faf9;padding:20px;margin-bottom:24px}.content-form .wide,.content-form .form-heading{grid-column:1/-1}.content-form label{color:var(--navy);font-weight:700;font-size:14px}.content-form input:not([type=checkbox]),.content-form select,.content-form textarea{display:block;width:100%;margin-top:6px;border:1px solid #aebdbc;border-radius:9px;padding:10px 11px;background:#fff;color:var(--ink);font:inherit}.content-form input:not([type=checkbox]),.content-form select{min-height:46px}.content-form textarea{resize:vertical}.content-form small{display:block;color:var(--muted);font-weight:400;margin-top:5px}.content-form input:focus,.content-form select:focus,.content-form textarea:focus{outline:3px solid #e6b85c66;border-color:var(--blue)}.form-heading{display:flex;justify-content:space-between;align-items:center}.form-heading h3{font:700 20px "Libre Baskerville",serif;color:var(--navy);margin:0}.check-label{display:flex;align-items:center;gap:8px;padding-top:29px}.check-label input{width:18px;height:18px}.form-actions{display:flex;flex-wrap:wrap;gap:10px}.panel-help{margin:-9px 0 20px}
+.content-list{display:grid;gap:11px}.editor-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;border:1px solid var(--line);border-radius:13px;padding:15px;background:#fff}.editor-item h3{font:700 17px/1.3 "Libre Baskerville",serif;color:var(--navy);margin:0 0 5px}.editor-item p{color:var(--muted);margin:3px 0;font-size:14px}.item-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}.mini-button{border:1px solid #aebdbc;border-radius:8px;background:#fff;color:var(--navy);padding:7px 10px;font-weight:700;cursor:pointer}.mini-button.approve{background:var(--navy);color:#fff;border-color:var(--navy)}.status-pill{display:inline-block;border-radius:999px;padding:3px 8px;background:var(--mist);color:var(--blue);font-size:12px;font-weight:700;text-transform:capitalize}.status-pill.submitted{background:#fff2d9;color:#7a5716}.status-pill.published{background:#e6f3e9;color:#27613a}.empty-editor{border:1px dashed #bfcac8;border-radius:12px;padding:18px;color:var(--muted)}
+.people-manager.workspace-panel{border-top:0;margin-top:0;padding-top:27px}
+@media(max-width:560px){.editor-main{padding:42px 0}.back-home{font-size:14px}.identity small{display:none}.access-summary,.invite-form{grid-template-columns:1fr}.signed-in-heading{display:block}.text-button{padding-left:0;margin-bottom:16px}.person-row{grid-template-columns:1fr}.remove-access{justify-self:start}}
+@media(max-width:650px){.content-form{grid-template-columns:1fr}.content-form .wide,.content-form .form-heading{grid-column:1}.editor-item{grid-template-columns:1fr}.item-actions{justify-content:flex-start}.form-actions .button{width:100%}.workspace-tab{padding-inline:10px}}
+.program-row{display:grid;grid-template-columns:auto repeat(2,minmax(150px,1fr));gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}.program-row .wide{grid-column:2/-1}.program-order{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--mist);font-weight:700}.program-row label{font-size:12px}.program-row input,.program-row select{display:block;width:100%;margin-top:4px}.program-row .item-actions{align-items:end}@media(max-width:760px){.program-row{grid-template-columns:1fr}.program-row .wide{grid-column:auto}}
+.bulk-choice-box{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end;margin:12px 0;padding:14px;background:var(--mist);border-radius:12px}.bulk-choice-box textarea{width:100%;display:block;margin-top:5px}.bulk-choice-box small{display:block;color:var(--muted);margin-top:4px}@media(max-width:700px){.bulk-choice-box{grid-template-columns:1fr}}
+
+#paperVolunteerRoster { display: none; }
+
+@media print {
+  body.print-volunteer-roster { background: #fff; margin: 0; }
+  body.print-volunteer-roster > :not(#paperVolunteerRoster) { display: none !important; }
+  #paperVolunteerRoster {
+    display: block;
+    color: #000;
+    font: 11pt/1.4 Arial, sans-serif;
+    overflow-wrap: anywhere;
+  }
+
+  #paperVolunteerRoster h1 { margin-top: 0; font-size: 18pt; }
+  #paperVolunteerRoster .roster-row {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    gap: 1em;
+    padding: .5em 0;
+    border-bottom: 1px solid #aaa;
+    break-inside: avoid;
+  }
+
+  #paperVolunteerRoster .roster-row span { display: block; color: inherit; }
+}

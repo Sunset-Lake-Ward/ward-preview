@@ -1,0 +1,3 @@
+export function wardDay(value){const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(value)).map(x=>[x.type,x.value]));return `${p.year}-${p.month}-${p.day}`;}
+export function sameWardDay(instant,localDay){return wardDay(instant)===[localDay.getFullYear(),String(localDay.getMonth()+1).padStart(2,'0'),String(localDay.getDate()).padStart(2,'0')].join('-');}
+export function inWardMonth(instant,year,zeroMonth){return wardDay(instant).slice(0,7)===`${year}-${String(zeroMonth+1).padStart(2,'0')}`;}

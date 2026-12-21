@@ -1,0 +1,22 @@
+body{overflow-wrap:anywhere}body.editor-page .editor-main{width:min(1400px,97%);margin:10px auto}
+#dashboardCard{padding:clamp(8px,2vw,26px);max-width:none;min-width:0}
+#dashboardCard>.workspace-tabs{display:flex;flex-wrap:wrap;overflow:visible;margin:6px 0 14px}
+#dashboardCard .workspace-tab{padding:9px;font-size:15px}
+#dashboardCard .workspace-tab.active{color:#0e4954;background:#e2f1ee}
+.preview-note{font-size:14px;color:#486269;margin:6px 0}
+#dashboardCard .room-board{width:100%;max-width:100%;border:0;display:block;height:75vh}
+#dashboardCard [hidden]{display:none!important}
+#dashboardCard .activity-table-wrap{overflow:auto;max-width:100%}
+#dashboardCard .activity-toolbar{display:flex;flex-wrap:wrap}
+#dashboardCard .activity-toolbar>*{min-width:0;max-width:100%}
+#dashboardCard .activity-toolbar input,#dashboardCard .activity-toolbar select{max-width:100%}
+#dashboardCard .activity-detail{max-width:95vw;max-height:90dvh;overflow:auto}
+#dashboardCard .activity-detail input,#dashboardCard .activity-detail select{min-width:0;max-width:100%}
+#dashboardCard .activity-detail label{min-width:0}
+#roomCheck{border:0;border-radius:16px;width:min(490px,95vw);padding:0;max-height:91dvh;overflow:hidden}
+#roomCheck::backdrop{background:#102f4866}
+#roomCheck iframe{width:100%;height:min(660px,88dvh);display:block;border:0}
+#checkRoom{background:#e3f2ee;color:#165758;border:1px solid #9ac6bd;padding:9px 14px;border-radius:8px;cursor:pointer}
+.preview-list{max-width:980px;margin:auto;padding:22px}
+.preview-list article{background:white;padding:18px;margin:8px 0;border-radius:12px}
+@media(max-width:650px){#dashboardCard .workspace-tab{font-size:14px;padding:7px}#dashboardCard .activity-toolbar>label{flex:1 1 135px}#dashboardCard .activity-toolbar button{font-size:14px;min-height:38px;padding:7px 10px}#dashboardCard .activity-detail-dates{display:grid;grid-template-columns:1fr}#dashboardCard .activity-detail input,#dashboardCard .activity-detail select{font-size:16px}#dashboardCard .manager-heading{flex-wrap:wrap}#dashboardCard .manager-heading h2{font-size:22px}.editor-header-links{display:none!important}#dashboardCard .activity-toolbar .sheet-columns>div{position:fixed;inset:15% auto auto 5%;z-index:100}}

@@ -1,0 +1,19 @@
+/* Keep the guide contents menu vertical despite the global header nav rules. */
+.guide-toc {
+  display: block;
+  width: 100%;
+  align-items: initial;
+}
+
+.guide-toc a {
+  display: block;
+  width: 100%;
+}
+
+@media (max-width: 820px) {
+  .guide-toc {
+    display: block;
+    position: static;
+    inset: auto;
+  }
+}

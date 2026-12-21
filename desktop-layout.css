@@ -1,0 +1,47 @@
+/* Desktop-only refinements. Mobile and tablet layouts keep their existing flow. */
+@media (min-width: 901px) {
+  body .page-shell,
+  body .nav-shell {
+    width: min(1400px, calc(100% - 64px));
+  }
+
+  body .quick-links {
+    grid-template-columns: minmax(0, .8fr) minmax(0, .8fr) minmax(0, 1.65fr);
+  }
+
+  body .participation-actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  body .participation-actions a {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px;
+  }
+
+  body .participation-actions a:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+@media (min-width: 1200px) {
+  html body { font-size: 17px; }
+  body .nav-shell { min-height: 84px; }
+  body .identity strong { font-size: 19px; }
+  body .identity small { font-size: 13px; }
+  body nav a { font-size: 15px; }
+  body .hero { padding: 104px 0; }
+  body .hero-grid {
+    grid-template-columns: minmax(0, 1.6fr) minmax(330px, .7fr);
+    gap: 96px;
+  }
+  body .hero-copy { font-size: 21px; }
+  body .sunday-card { padding: 34px; }
+  body .section { padding-top: 88px; padding-bottom: 88px; }
+  body .section-heading h2 { font-size: 42px; }
+  body .content-card,
+  body .empty-card,
+  body .org-card { padding: 26px; }
+  body .event-card { padding: 19px 24px; }
+}

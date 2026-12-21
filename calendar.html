@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Sunset Lake Ward activities calendar."><title>Ward Calendar | Sunset Lake Ward</title>
+  
+  
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="calendar.css">
+<link rel="stylesheet" href="ward-brand.css"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="connect-src 'none';form-action 'none';object-src 'none'"><link rel="stylesheet" href="preview.css"><style>.calendar-pin,#subscribeButton,#subscribeOptions{display:none!important}</style></head>
+<body>
+  <header class="site-header"><div class="nav-shell"><a class="identity" href="home.html"><span class="ward-logo" role="img" aria-label="Sunset Lake Ward, Raleigh, North Carolina"><span class="ward-wordmark">Sunset Lake Ward<small>Raleigh, North Carolina</small></span></span></a><a class="back-link" href="home.html">← Return to ward site</a></div></header>
+  <main class="calendar-shell">
+    <section class="calendar-heading"><div><p class="eyebrow">WARD ACTIVITIES</p><h1>Calendar</h1><p>Ward, stake, and Church calendar information is combined here. Editor additions are preserved when the Church calendar updates.</p></div><div class="subscribe-menu"><button class="button primary" id="subscribeButton" aria-expanded="false">Add ward calendar</button><div class="subscribe-options" id="subscribeOptions" hidden><a id="googleSubscribe" target="_blank" rel="noreferrer">Google Calendar</a><a id="outlookSubscribe" target="_blank" rel="noreferrer">Outlook</a><a id="appleSubscribe">Apple Calendar</a><a id="downloadSubscribe">Download calendar file</a></div></div></section>
+    <aside class="calendar-pin"><div><strong>Keep this calendar on your phone or computer</strong><span>Subscribe once and future ward calendar updates will appear automatically.</span></div><button class="button secondary" id="pinnedSubscribeButton">Choose your calendar</button></aside>
+    <section class="calendar-controls" aria-label="Calendar controls"><div class="month-controls"><button id="previousMonth" aria-label="Previous month">←</button><h2 id="monthTitle"></h2><button id="nextMonth" aria-label="Next month">→</button></div><label>Organization<select id="calendarFilter"><option value="all">All organizations</option></select></label><div class="view-buttons"><button class="active" data-view="month">Month</button><button data-view="list">List</button></div></section>
+    <div id="calendarStatus" class="calendar-status" role="status"></div>
+    <section id="monthView" class="month-view" aria-label="Month calendar"></section>
+    <section id="listView" class="calendar-list" hidden></section>
+  </main>
+  <dialog id="eventDialog"><button class="dialog-close" aria-label="Close">×</button><div id="eventDialogBody"></div></dialog>
+  <footer><div class="page-shell"><strong>Sunset Lake Ward</strong><p>This is a local ward resource. Visit the official website of The Church of Jesus Christ of Latter-day Saints at <a href="https://www.churchofjesuschrist.org/" target="_blank" rel="noreferrer">ChurchofJesusChrist.org</a>.</p></div></footer>
+  
+<script src="demo.js"></script><script type=module src="calendar.js"></script></body></html>

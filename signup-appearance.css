@@ -1,0 +1,237 @@
+#signupContent[data-themed] {
+  background-color: var(--signup-background, #fff);
+  color: var(--signup-panel-text, inherit);
+}
+#signupContent[data-themed] h1,
+#signupContent[data-themed] h2,
+#signupContent[data-themed] .eyebrow {
+  color: var(--signup-panel-text);
+}
+#signupContent[data-themed] .button.primary {
+  background: var(--signup-accent);
+  border-color: var(--signup-accent);
+  color: var(--signup-button-text);
+}
+#signupContent[data-themed] .public-slot,
+#signupContent[data-themed] .participant-section,
+#signupContent[data-themed] .success-card,
+#signupContent[data-themed] .closed-notice {
+  background: #fff;
+  color: #172b3c;
+}
+#signupContent[data-themed] .public-slot h3,
+#signupContent[data-themed] .participant-section h2,
+#signupContent[data-themed] .success-card h1,
+#signupContent[data-themed] .success-card .eyebrow {
+  color: inherit;
+}
+.signup-corner-photo {
+  float: right;
+  width: clamp(85px, 22%, 180px);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 12px;
+  margin: 0 0 1rem 1rem;
+}
+#signupContent .signup-title-row:has(.signup-corner-photo) {
+  display: flow-root;
+}
+#signupPreview[open] {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+}
+.signup-preview-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .5rem 1rem;
+  background: #fff;
+}
+.signup-preview-toolbar h3 { margin: 0; }
+#signupPreviewFrame {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+}
+.signup-appearance-fields input[type="color"] {
+  min-height: 2.5rem;
+}
+
+#signupContent .ward-signup-choice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .75rem;
+}
+#signupContent .ward-signup-choice .choose-slot {
+  justify-self: end;
+  white-space: nowrap;
+}
+#signupSelection {
+  font-weight: 700;
+}
+
+.signup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+#signupChoices {
+  scroll-margin-top: 1rem;
+}
+
+#paperSignup {
+  display: none;
+}
+
+@media print {
+  body.print-angel-tree {
+    margin: 0;
+    background: #fff !important;
+    color: #000;
+  }
+
+  body.print-angel-tree > :not(#paperSignup) {
+    display: none !important;
+  }
+
+  #paperSignup {
+    display: block;
+    background: #fff;
+    color: #000;
+    font: 11pt/1.35 Arial, sans-serif;
+    overflow-wrap: anywhere;
+  }
+
+  #paperSignup h1 { font-size: 19pt; }
+  #paperSignup p { margin: 0 0 .45em; color: #000; }
+  #paperSignup .print-instructions { white-space: pre-line; }
+  #paperSignup table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 1em; }
+  #paperSignup thead { display: table-header-group; }
+  #paperSignup tr { break-inside: avoid; }
+  #paperSignup th,
+  #paperSignup td {
+    border: 1px solid #000;
+    padding: .4em;
+    height: .42in;
+    text-align: left;
+    vertical-align: middle;
+    background: #fff;
+    color: #000;
+  }
+  #paperSignup th:first-child { width: 40%; }
+  #paperSignup .print-item-details { font-size: 9pt; font-weight: normal; }
+}
+
+.paper-flyer-option {
+  align-self: center;
+}
+
+@media print {
+  #paperSignup .paper-signup-heading {
+    border-block: 2pt solid #284f43;
+    padding: .16in 0;
+    margin: 0 0 .18in;
+  }
+
+  #paperSignup .paper-signup-heading h1 {
+    color: #284f43;
+    font: bold 25pt Georgia, serif;
+    margin: 0 0 .04in;
+  }
+
+  #paperSignup .paper-signup-heading p { margin: 0; }
+  #paperSignup thead th { color: #284f43; border-bottom-width: 2px; }
+  #paperSignup tbody th,
+  #paperSignup tbody td { height: .48in; }
+  #paperFlyer:not([hidden]) { break-before: page; }
+  #paperFlyer img {
+    display: block;
+    margin: 0 auto;
+    max-width: 100%;
+    max-height: 9in;
+    object-fit: contain;
+  }
+}
+
+@media screen {
+  .content-shell.signup-shell { width: min(1480px, calc(100% - 2rem)); max-width: none; }
+  #signupContent { min-width: 0; padding: clamp(1rem, 2.2vw, 2rem); overflow-wrap: anywhere; }
+  #signupContent h1 { font-size: clamp(1.55rem, 1.15rem + 1.65vw, 2.65rem); line-height: 1.18; }
+  #signupContent h2 { font-size: clamp(1.25rem, 1rem + .9vw, 1.85rem); }
+  #signupContent h3 { font-size: clamp(1rem, .9rem + .45vw, 1.3rem); }
+  #signupContent .page-summary { margin: .65rem 0; white-space: pre-line; }
+  #signupContent .signup-title-row { margin-bottom: 1rem; }
+  #signupContent .signup-title-row > div { min-width: 0; }
+  #signupContent .page-hero { width: auto; max-width: min(100%, 48rem); height: auto; }
+  #signupContent .participant-form input, #signupContent .participant-form textarea { min-width: 0; }
+}
+@media screen and (max-width: 600px) {
+  #signupContent .signup-title-row:has(.signup-corner-photo) { grid-template-columns: 1fr; }
+  #signupContent .signup-corner-photo { width: 76px; height: 76px; }
+  #signupContent .participant-form { grid-template-columns: minmax(0, 1fr); }
+  #signupContent .ward-signup-choice { align-items: flex-start; flex-direction: column; }
+}
+@media screen and (max-width: 600px) {
+  #signupContent .ward-signup-choice { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .content-shell.signup-shell { padding-top: 1.25rem; }
+}
+
+.signup-flyer-dialog {
+  width: min(48rem, calc(100% - 1.5rem));
+  max-height: 90dvh;
+  padding: clamp(.75rem, 3vw, 1.5rem);
+  border: 1px solid #6fa9a2;
+  border-radius: .8rem;
+  background: #fff;
+  color: #0f2d4a;
+}
+.signup-flyer-dialog::backdrop { background: rgb(15 45 74 / .72); }
+.signup-flyer-dialog header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .5rem;
+  margin-bottom: .75rem;
+}
+.signup-flyer-dialog h2 { margin: 0; }
+.signup-flyer-body img {
+  display: block;
+  max-width: 100%;
+  max-height: 65dvh;
+  margin: auto;
+  object-fit: contain;
+}
+.signup-flyer-body iframe {
+  display: block;
+  width: 100%;
+  height: 60dvh;
+  border: 0;
+}
+@media print { .signup-flyer-dialog { display: none !important; } }
+
+@media screen {
+  #signupContent .signup-title-row:has(.signup-corner-photo) {
+    display:grid; grid-template-columns:180px minmax(0,1fr); gap:1.25rem; align-items:start;
+  }
+  #signupContent .signup-title-row > .signup-corner-photo {
+    float:none; width:180px; height:180px; margin:0; object-fit:cover;
+  }
+  @media (max-width: 600px) {
+    #signupContent .signup-title-row:has(.signup-corner-photo) {grid-template-columns:1fr}
+    #signupContent .signup-title-row > .signup-corner-photo {width:120px;height:120px}
+  }
+}
