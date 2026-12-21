@@ -20,3 +20,23 @@ body{overflow-wrap:anywhere}body.editor-page .editor-main{width:min(1400px,97%);
 .preview-list{max-width:980px;margin:auto;padding:22px}
 .preview-list article{background:white;padding:18px;margin:8px 0;border-radius:12px}
 @media(max-width:650px){#dashboardCard .workspace-tab{font-size:14px;padding:7px}#dashboardCard .activity-toolbar>label{flex:1 1 135px}#dashboardCard .activity-toolbar button{font-size:14px;min-height:38px;padding:7px 10px}#dashboardCard .activity-detail-dates{display:grid;grid-template-columns:1fr}#dashboardCard .activity-detail input,#dashboardCard .activity-detail select{font-size:16px}#dashboardCard .manager-heading{flex-wrap:wrap}#dashboardCard .manager-heading h2{font-size:22px}.editor-header-links{display:none!important}#dashboardCard .activity-toolbar .sheet-columns>div{position:fixed;inset:15% auto auto 5%;z-index:100}}
+#dashboardCard>.workspace-tabs{position:static;flex-direction:row;align-items:stretch;padding:0;gap:4px}
+#dashboardCard .workspace-tab{display:flex;align-items:center;justify-content:center;text-align:center}
+#dashboardCard .activity-invitations summary{font-weight:600;cursor:pointer}
+#dashboardCard .activity-invitations:not([open])>div{display:none}
+#dashboardCard .activity-invitations[open]>div{margin-top:12px}
+#dashboardCard .roomScope #conflict h2{font-size:22px;line-height:1.25}
+#dashboardCard .roomScope #conflict p{font-size:15px}
+#dashboardCard .roomScope #conflict button{font-size:16px}
+@media(max-width:900px){
+#dashboardCard>.workspace-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#dashboardCard .workspace-tab{min-width:0;white-space:normal;line-height:1.2;font-size:14px;padding:6px 2px;min-height:42px}
+#dashboardCard .roomScope #booking .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#dashboardCard .roomScope #booking .grid label:nth-child(-n+3){grid-column:1/-1}
+#dashboardCard .roomScope #booking .grid input{min-width:0;padding:7px 3px}
+#dashboardCard .roomScope #roomPage{padding:6px}
+#dashboardCard .roomScope h2{font-size:20px}
+#dashboardCard .roomScope .grid label{min-width:0}
+#dashboardCard #activityReportPanel{padding-top:8px}
+#dashboardCard .activity-detail .activity-invitations{padding:8px}
+}
