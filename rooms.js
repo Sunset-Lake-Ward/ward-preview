@@ -1,13 +1,15 @@
+import {rooms as roomList} from './meetinghouse-rooms.mjs';
 
 const el=id=>document.getElementById(id);
 const [group,room,day,begin,finish,conflict,decision,choices,reason,confirmed,log,roles]=['group','room','day','begin','finish','conflict','decision','choices','reason','confirmed','log','roles'].map(el);
-const rules=[['Young Men','Deacons Quorum','Gym',3,'Weekly',19,20],['Primary','Activity Days 1','Primary Room',3,'1st & 3rd',19,20],['Primary','Activity Days 2','Room 104',3,'1st & 3rd',19,20],['Relief Society','All','Relief Society Room',0,'2nd & 4th',11,12]];
-const time=h=>(h%12||12)+' '+(h>=12?'PM':'AM');
-for(const [org,sub,r,w,p,a,b] of rules){const row=el('rows').insertRow();for(const value of [org,sub,r,p+(w?' Wed':' Sun'),time(a)+' – '+time(b)])row.insertCell().textContent=value}
+const {rules,names,pattern,clock:time,overlaps,occurs,orgs}=window.plan;
+group.replaceChildren(...orgs.flatMap(o=>[new Option(o.name,o.name),...o.groups.map(g=>new Option(o.name+' · '+g,o.name+' · '+g))]));
+room.replaceChildren(...roomList.map(([name])=>new Option(name,name)));room.value='Gym';
+for(const x of rules){const row=el('rows').insertRow();for(const value of [...names(x),x.room,pattern(x),time(x.start)+' – '+time(x.end)])row.insertCell().textContent=value}
 for(const name of ['Group advisers','Organization presidency','Bishopric'])roles.innerHTML+='<label style="display:block"><input type=checkbox checked value="'+name+'"> '+name+'</label>';
 function match(r,d,a,b){
- const dt=new Date(d+'T12:00:00'),week=Math.ceil(dt.getDate()/7);
- return rules.find(([,sub,space,w,p,s,e])=>(space===r||space==='Gym'&&r.startsWith('Gym ('))&&dt.getDay()===w&&(p==='Weekly'||p.includes(String(week)))&&a<e+':00'&&b>s+':00');
+const x=rules.find(x=>overlaps(x,r,a,b)&&occurs(x,d)&&group.value!==names(x).filter(n=>n!=='All').join(' · '));
+return x?[...names(x),x.room,x.day,pattern(x),x.start,x.end]:null
 }
 let current,override,fromDetails=false;
 el('booking').onsubmit=e=>{
@@ -58,7 +60,7 @@ window.addEventListener('hashchange',showRoomPage);showRoomPage();
 const input=k=>details.querySelector('[data-detail-'+k+']');
 el('checkRoom').onclick=()=>{
  const start=input('start').value,end=input('end').value;
- const value=input('location').value.trim(),org=input('org').selectedOptions[0]?.textContent||'Ward';
+ const value=input('location').value.trim(),org=(input('org').selectedOptions[0]?.textContent||'Ward')+(input('host').value?' · '+input('host').value:'');
  el('roomResult').textContent='';
  if(!value||!start||!end||end<=start||start.slice(0,10)!==end.slice(0,10)){el('roomResult').textContent='Choose a room and times on the same date.';return}
  if(!Array.from(room.options).some(o=>o.value===value))room.add(new Option(value,value));

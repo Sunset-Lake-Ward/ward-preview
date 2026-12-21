@@ -1,6 +1,6 @@
 import {rooms, reservationNote, roomSuggestion} from './meetinghouse-rooms.mjs';
 import {planRows,draftRows} from './youth-grid.mjs';
-import {mayEditActivity,participates,AUDIENCES,HOST_GROUPS,reportRows,groupLabel,printableReport,invitedNames,activityDate} from './activity-report-options.mjs';
+import {mayEditActivity,participates,AUDIENCES,HOST_GROUPS,reportRows,groupLabel,printableReport,invitedNames,activityDate} from './activity-report-options.mjs?v=org5';
 import {possibleDuplicates} from './activity-duplicates.mjs';
 const client={auth:{getSession:async()=>({data:{session:{user:{id:'demo'}}}}),onAuthStateChange(){}}};
 import {ZONE,localDateTime,toInstant,reportStatus,closedReason,safeLink,payload} from './activity-report-core.mjs';
@@ -280,7 +280,7 @@ function setup(){
   const clock=r.start.slice(11,16);
   const displayTime=editable?`<label class="sheet-clock"><span aria-hidden="true">${clockLabel(clock)}</span>${cell('time',clock,'Time','time')}</label>`:clockLabel(clock);
   const state=r.dirty?'Unsaved':rowStatus(r)==='Pending'?'Unpublished':rowStatus(r);
-  const host=(r.auxiliary_slug==='young-men'?'YM':r.auxiliary_slug==='young-women'?'YW':orgName(r.auxiliary_slug))+(r.audience_name?' / '+r.audience_name:'');
+  const host=orgName(r.auxiliary_slug)+(r.audience_name?' / '+r.audience_name:'');
   return `<tr data-key="${esc(r.key)}" class="${r.dirty?'activity-dirty':''}">
    <td title="${esc(date)}"><button class="pick-date" type="button" data-pick="${index}" aria-label="Select ${esc(label)} ${esc(r.title)}" ${canEdit(r)&&!busy?'':'disabled'}><span>${esc(label)}</span></button></td>
    <td data-column="Activity"><div class="sheet-title"><span title="${esc(r.title)}">${cell('title',r.title,'Activity')}</span>${marker(r)}</div></td>

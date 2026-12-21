@@ -1,5 +1,12 @@
 export const AUDIENCES=[['ward','Entire Ward'],['all-youth','All Youth'],['all-young-women','All Young Women'],['all-young-men','All Young Men'],['relief-society','Relief Society'],['elders-quorum','Elders Quorum'],['primary','Primary'],['sunday-school','Sunday School'],['yw-builders-of-faith','Young Women — Builders of Faith'],['yw-messengers-of-hope','Young Women — Messengers of Hope'],['yw-gatherers-of-light','Young Women — Gatherers of Light'],['ym-deacons','Young Men — Deacons Quorum'],['ym-teachers','Young Men — Teachers Quorum'],['ym-priests','Young Men — Priests Quorum']];
 export const HOST_GROUPS={'primary':['Activity Days 1','Activity Days 2','Activity Days 3'],'ward':['Activities Committee'],'young-women':['Builders of Faith','Messengers of Hope','Gatherers of Light'],'young-men':['Deacons Quorum','Teachers Quorum','Priests Quorum']};
+
+for(const org of window.plan.orgs){
+ const prior=HOST_GROUPS[org.slug]||[], groupName=org.slug==='ward'?'Entire Ward':org.name;
+ if(org.groups.length)HOST_GROUPS[org.slug]=org.groups;
+ const row=AUDIENCES.find(a=>a[0]===org.slug);if(row)row[1]=groupName;else if(!['young-men','young-women'].includes(org.slug))AUDIENCES.push([org.slug,org.name]);
+ org.groups.forEach((g,i)=>{const label=org.name+' — '+g,old=AUDIENCES.find(a=>prior[i]&&a[1].endsWith(' — '+prior[i]));if(old)old[1]=label;else AUDIENCES.push([org.slug+'-group-'+i,label])})
+}
 export function invitedNames(row) {
  return (row.invited_audiences||[]).map(key=>AUDIENCES.find(a=>a[0]===key)?.[1]||key).join(', ');
 }
@@ -59,7 +66,7 @@ export function printableReport(rows,{escape,orgName,status,summary=''}={}){
 export function participates(r,org,group=''){
  if(!org)return true;
  if(r.auxiliary_slug===org&&(!group||group===r.audience_name||(!r.audience_name&&HOST_GROUPS[org])))return true;
- if(!HOST_GROUPS[org])return false;
+ if(!['young-men','young-women'].includes(org))return (r.invited_audiences||[]).some(k=>k===org||k.startsWith(org+'-group-')&&(!group||HOST_GROUPS[org]?.[Number(k.split('-').pop())]===group));
  const prefix=org==='young-men'?'ym-':'yw-';
  return (r.invited_audiences||[]).some(k=>['ward','all-youth','all-'+org].includes(k)||
    (k.startsWith(prefix)&&(!group||AUDIENCES.find(a=>a[0]===k)?.[1].endsWith(' — '+group))));
