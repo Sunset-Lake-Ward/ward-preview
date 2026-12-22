@@ -148,7 +148,13 @@ function setup(){
  }
  const chosen=()=>sheetRows.filter(r=>r.selected&&canEdit(r));
  const ready=r=>canEdit(r)&&!!r.start&&!slots.has(r.key);
- const pendingSelection=()=>chosen().filter(r=>ready(r)&&r.title?.trim()&&r.title.trim().toLowerCase()!=='untitled activity'&&(r.dirty||r.status!=='published'));
+ const eligible=r=>publishable()&&ready(r)&&!!r.title?.trim()&&r.title.trim().toLowerCase()!=='untitled activity'&&!r.ward_archived_at&&!['archived','cancelled','canceled'].includes(r.status)&&r.source_name!=='church-calendar';
+ const pendingSelection=()=>chosen().filter(eligible);
+ function publishRows(list){
+  if(busy||!list.length||!list.every(eligible))return;
+  const summary=list.map(r=>r.start.slice(0,10)+' · '+r.title+(r.status==='published'&&!r.dirty?' (already published)':'')).join('\n');
+  if(confirm('Save and publish in this sample preview only?\n\n'+summary))saveRows(list,'publish');
+ }
  function controls(){
   if(!sheetMode())return;
   const changes=draftList(),targets=pendingSelection(),selected=chosen();
@@ -160,6 +166,8 @@ function setup(){
   publish.disabled=busy||!targets.length;
   publish.textContent='Save & publish selected'+(targets.length?' ('+targets.length+')':'');
   $('[data-clear-rows]').hidden=!selected.length;
+  publish.title=selected.length>targets.length?'Only named, editable activities with a date can be published.':'Publish highlighted activities in this preview';
+  if(selected.length>targets.length)publish.textContent+=' · '+(selected.length-targets.length)+' skipped';
  }
  function reflect(r,tr){
   markChanged(r);
@@ -168,6 +176,8 @@ function setup(){
   const undoButton=tr.querySelector('[data-undo]');if(undoButton)undoButton.hidden=!r.dirty;
   const save=tr.querySelector('[data-row-save]');
   if(save)save.disabled=busy||!r.dirty||!ready(r);
+  const pub=tr.querySelector('[data-row-publish]');
+  if(pub){pub.disabled=busy||!eligible(r);pub.textContent=r.dirty?'Save & publish':r.status==='published'?'Republish':'Publish'}
   controls();
   status.textContent=draftList().length?'Save changes keeps drafts unpublished.':'No unsaved draft changes.';
  }
@@ -290,7 +300,7 @@ function setup(){
    <td>${cell('location',r.location,'Room or location')}</td>
    <td>${groupCell(r,'Host',host)}</td><td>${groupCell(r,'Invited',invitedNames(r))}</td>
    <td><span class="activity-row-status">${esc(r.error?r.message:state)}${r.revision?'<small style="display:block">Previous version live</small>':''}</span>${canEdit(r)?'':' · View only'}</td>
-   <td>${editable?`<button type="button" class="button activity-grid-details" data-action="save" data-row-save ${r.dirty&&ready(r)?'':'disabled'}>Save</button><button type="button" data-undo class="button secondary activity-grid-details" ${r.dirty?'':'hidden'}>Undo</button>`:''}<button type="button" class="button secondary activity-grid-details" data-details ${busy?'disabled':''}>Details</button></td></tr>`;
+   <td>${editable?`<button type="button" class="button activity-grid-details" data-action="save" data-row-save ${r.dirty&&ready(r)?'':'disabled'}>Save</button>${publishable()?`<button type="button" class="button activity-grid-details" data-row-publish ${eligible(r)?'':'disabled'}>${r.dirty?'Save & publish':r.status==='published'?'Republish':'Publish'}</button>`:''}<button type="button" data-undo class="button secondary activity-grid-details" ${r.dirty?'':'hidden'}>Undo</button>`:''}<button type="button" class="button secondary activity-grid-details" data-details ${busy?'disabled':''}>Details</button></td></tr>`;
  }
  function renderSheet(list){
   const org=$('[data-org]').value;
@@ -353,7 +363,7 @@ function setup(){
   panel.classList.toggle('youth-sheet',sheet);
   $('[data-save]').textContent=sheet?'Save drafts':'Save all changes';
   $('[data-save]').disabled=busy;
-  $('.activity-report-help').textContent=sheet?'Select dates to edit together. Shift-click for a range, Ctrl/⌘-click or tap for separate rows. Ctrl/⌘+S saves drafts. Blank weeks stay empty. Use From and Through for up to a year.':'Open an activity to change details. Times are Eastern. Website edits do not change Church Calendar reservations.';
+  $('.activity-report-help').textContent=sheet?'Click dates to highlight activities, then choose Save & publish selected. Shift-click for a range, Ctrl/⌘-click or tap for separate rows. Ctrl/⌘+S saves drafts. Blank weeks stay empty. Use From and Through for up to a year.':'Open an activity to change details. Times are Eastern. Website edits do not change Church Calendar reservations.';
   const list=visible(),compact=compactView(),columns=compact?8:5;
 
   let lastGroup=null;
@@ -441,6 +451,7 @@ function setup(){
  tbody.addEventListener('click',event=>{
   const key=event.target.closest('[data-key]')?.dataset.key;
   const r=slots.get(key)||rows.find(r=>r.key===key);if(!r)return;
+  if(event.target.closest('[data-row-publish]'))return publishRows([r]);
   if(event.target.closest('[data-undo]')&&!busy&&canEdit(r))return undo(r);
   if(event.target.closest('[data-details]')){editQueue=[];openDetails(r);}
   const action=event.target.dataset.action;if(action){if(action==='unpublish'&&!confirm('Unpublish this activity?'))return;if(action==='archive'&&!r.id){rows=rows.filter(x=>x!==r);render();}else saveRows([r],action);}
@@ -540,7 +551,7 @@ fillHosts(r);$('[data-invited]').innerHTML=AUDIENCES.map(([value,label])=>`<labe
     if(generation!==savedGeneration)break;
     r.revision=result.revision||null;
     if(body.title)r.title=body.title;
-    r.id=result.id;r.updated_at=result.updated_at;r.status=result.status;r.ward_archived_at=result.ward_archived_at;r.starts_at=body.starts_at||r.starts_at;r.ends_at=body.ends_at??r.ends_at;if(body.flyer_url){r.flyer_url=body.flyer_url;r.pendingFlyer=null;r.uploadedFlyer=null;}r.placeholder=false;r.dirty=false;r.selected=false;r.compactAction=null;r.message=action==='archive'?'Archived':result.status==='published'?'Published · saved':'Unpublished · saved';r.error=false;r.request=null;remember(r);succeeded++;
+    r.id=result.id;r.updated_at=result.updated_at;r.status=result.status;r.ward_archived_at=result.ward_archived_at;r.starts_at=body.starts_at||r.starts_at;r.ends_at=body.ends_at??r.ends_at;if(body.flyer_url){r.flyer_url=body.flyer_url;r.pendingFlyer=null;r.uploadedFlyer=null;}r.placeholder=false;r.dirty=false;if(action!=='save')r.selected=false;r.compactAction=null;r.message=action==='archive'?'Archived':result.status==='published'?'Published · saved':'Unpublished · saved';r.error=false;r.request=null;remember(r);succeeded++;
    }catch(e){r.message=e.message;r.error=true;failed++;}
   }
   if(succeeded&&generation===savedGeneration){pairData=await readPairs();if(generation===savedGeneration)indexPairs();}
@@ -607,7 +618,7 @@ fillHosts(r);$('[data-invited]').innerHTML=AUDIENCES.map(([value,label])=>`<labe
   action('Reset column layout',()=>view=defaults());p.show()
  }
  function applyColumns(){
-  const table=$('.activity-table'),widths=[view.short?102:150,230,135,210,168,166,155,130];
+  const table=$('.activity-table'),widths=[view.short?102:150,230,135,210,168,166,155,190];
   for(const row of table.rows){
    if(row.cells.length===1){row.cells[0].colSpan=8-view.hidden.length;continue}
    const head=row.parentElement===table.tHead,cells=[...row.cells].slice(head?1:0);
@@ -972,8 +983,7 @@ fillHosts(r);$('[data-invited]').innerHTML=AUDIENCES.map(([value,label])=>`<labe
  };
  $('[data-save]').onclick=()=>saveRows(sheetMode()?draftList():rows.filter(r=>r.dirty),'save');$('[data-publish]').onclick=()=>{
   const list=sheetMode()?pendingSelection():visible().filter(r=>r.selected&&canEdit(r));
-  if(!list.length||!publishable())return;
-  if(confirm('Save and publish '+list.length+' activities on the public calendar?\n'+list.map(r=>r.start.slice(0,10)+' · '+r.title).join('\n')))saveRows(list,'publish');
+  publishRows(list.filter(eligible));
  };
  $('[data-archive-checked]').onclick=()=>saveRows(visible().filter(r=>r.compactAction==='archive'&&r.id),'archive');$('[data-refresh]').onclick=load;
  for(const k of ['view','org','search','from','to','sort'])$('[data-'+k+']').addEventListener(k==='search'?'input':'change',()=>{clearPicks();render();});
