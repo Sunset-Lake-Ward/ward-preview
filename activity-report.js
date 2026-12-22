@@ -133,11 +133,11 @@ function setup(){
   originals.set(r,{...r,invited_audiences:[...(r.invited_audiences||[])]});
   return r;
  }
- function undo(r){
+ function undo(r,refresh=true){
   const saved=originals.get(r);
   if(!saved||saved.placeholder)rows=rows.filter(x=>x!==r);
   else Object.assign(r,saved,{dirty:false,message:'',request:null,error:false,pendingFlyer:null,uploadedFlyer:null});
-  render();status.textContent='Row changes undone.';
+  if(refresh){render();status.textContent='Row changes undone.';}
  }
  function markChanged(r){
   r.dirty=!!r.pendingFlyer||r.savedValues!==signatureOf(r);
@@ -149,7 +149,21 @@ function setup(){
  const chosen=()=>sheetRows.filter(r=>r.selected&&canEdit(r));
  const ready=r=>canEdit(r)&&!!r.start&&!slots.has(r.key);
  const eligible=r=>publishable()&&ready(r)&&!!r.title?.trim()&&r.title.trim().toLowerCase()!=='untitled activity'&&!r.ward_archived_at&&!['archived','cancelled','canceled'].includes(r.status)&&r.source_name!=='church-calendar';
- const pendingSelection=()=>chosen().filter(eligible);
+ const pendingSelection=()=> (chosen().length?chosen():draftList()).filter(eligible);
+ const dock=document.createElement('div');
+ dock.className='gridDock';dock.hidden=true;
+ dock.innerHTML='<strong aria-live="polite"></strong><button type="button" data-revert title="Undo unsaved edits" aria-label="Undo unsaved edits">↶</button>';
+ $('.activity-table-wrap').after(dock);
+ for(const k of ['edit-selected','save','publish','clear-rows'])dock.append($('[data-'+k+']'));
+ const clear=$('[data-clear-rows]');
+ clear.textContent='×';clear.title='Clear selection';clear.setAttribute('aria-label',clear.title);
+ $('[data-revert]').onclick=()=>{
+  const list=draftList();
+  if(!list.length||busy)return;
+  if(list.length>1&&!confirm('Undo all '+list.length+' unsaved rows in this view?'))return;
+  for(const r of list)undo(r,false);
+  render();status.textContent='Unsaved edits undone.';
+ };
  function publishRows(list){
   if(busy||!list.length||!list.every(eligible))return;
   const summary=list.map(r=>r.start.slice(0,10)+' · '+r.title+(r.status==='published'&&!r.dirty?' (already published)':'')).join('\n');
@@ -159,25 +173,24 @@ function setup(){
   if(!sheetMode())return;
   const changes=draftList(),targets=pendingSelection(),selected=chosen();
   const save=$('[data-save]'),publish=$('[data-publish]'),edit=$('[data-edit-selected]');
-  save.disabled=busy||!changes.length;
-  save.textContent=changes.length?'Save changes ('+changes.length+')':'Save changes';
-  edit.disabled=busy||!selected.length;
-  edit.textContent=selected.length?'Edit selected ('+selected.length+')':'Edit selected';
+  const n=changes.length,m=selected.length,skip=(m||n)-targets.length;
+  dock.hidden=!n&&!m;
+  dock.querySelector('strong').textContent=[m&&m+' selected',n&&n+' unsaved',skip&&publishable()&&skip+' cannot publish'].filter(Boolean).join(' · ');
+  save.hidden=!n;save.disabled=busy;save.textContent=n>1?'Save all drafts':'Save draft';
+  const revert=$('[data-revert]');revert.hidden=!n;revert.disabled=busy;
+  revert.title=n>1?'Undo all unsaved edits in this view':'Undo unsaved edit';
+  revert.setAttribute('aria-label',revert.title);
+  edit.hidden=!m;edit.disabled=busy;edit.textContent='Edit selected';
+  clear.hidden=!m;clear.disabled=busy;
+  publish.hidden=!publishable()||!targets.length;
   publish.disabled=busy||!targets.length;
-  publish.textContent='Save & publish selected'+(targets.length?' ('+targets.length+')':'');
-  $('[data-clear-rows]').hidden=!selected.length;
-  publish.title=selected.length>targets.length?'Only named, editable activities with a date can be published.':'Publish highlighted activities in this preview';
-  if(selected.length>targets.length)publish.textContent+=' · '+(selected.length-targets.length)+' skipped';
+  publish.textContent=(targets.some(r=>r.dirty)?'Save & publish':targets.every(r=>r.status==='published')?'Republish':'Publish')+(m?' selected':'')+(targets.length>1?' ('+targets.length+')':'');
+  publish.title=m?'Publish only highlighted activities':'Publish edited activities in this view';
  }
  function reflect(r,tr){
   markChanged(r);
   tr.classList.toggle('activity-dirty',r.dirty);
   tr.querySelector('.activity-row-status').textContent=r.dirty?'Unsaved':r.status==='published'?'Published':'Unpublished';
-  const undoButton=tr.querySelector('[data-undo]');if(undoButton)undoButton.hidden=!r.dirty;
-  const save=tr.querySelector('[data-row-save]');
-  if(save)save.disabled=busy||!r.dirty||!ready(r);
-  const pub=tr.querySelector('[data-row-publish]');
-  if(pub){pub.disabled=busy||!eligible(r);pub.textContent=r.dirty?'Save & publish':r.status==='published'?'Republish':'Publish'}
   controls();
   status.textContent=draftList().length?'Save changes keeps drafts unpublished.':'No unsaved draft changes.';
  }
@@ -300,7 +313,7 @@ function setup(){
    <td>${cell('location',r.location,'Room or location')}</td>
    <td>${groupCell(r,'Host',host)}</td><td>${groupCell(r,'Invited',invitedNames(r))}</td>
    <td><span class="activity-row-status">${esc(r.error?r.message:state)}${r.revision?'<small style="display:block">Previous version live</small>':''}</span>${canEdit(r)?'':' · View only'}</td>
-   <td>${editable?`<button type="button" class="button activity-grid-details" data-action="save" data-row-save ${r.dirty&&ready(r)?'':'disabled'}>Save</button>${publishable()?`<button type="button" class="button activity-grid-details" data-row-publish ${eligible(r)?'':'disabled'}>${r.dirty?'Save & publish':r.status==='published'?'Republish':'Publish'}</button>`:''}<button type="button" data-undo class="button secondary activity-grid-details" ${r.dirty?'':'hidden'}>Undo</button>`:''}<button type="button" class="button secondary activity-grid-details" data-details ${busy?'disabled':''}>Details</button></td></tr>`;
+   <td class="rowTools"><button type="button" data-more aria-haspopup="dialog" aria-label="Actions for ${esc(r.title||label)}" title="Details and activity actions" ${busy?'disabled':''}>⋮</button></td></tr>`;
  }
  function renderSheet(list){
   const org=$('[data-org]').value;
@@ -351,7 +364,7 @@ function setup(){
   if(field==="location")offerRoom(r);
  });
  function render(){
-  review.draw();
+  dock.hidden=true;review.draw();
   quick.hidden=true; $('[data-pattern]').hidden=!compactView();$('[data-pattern]').disabled=busy;slots.clear();
   $('[data-clear-rows]').hidden=true;
   $('[data-edit-selected]').disabled=busy;$('[data-edit-selected]').textContent='Edit selected';
@@ -363,7 +376,7 @@ function setup(){
   panel.classList.toggle('youth-sheet',sheet);
   $('[data-save]').textContent=sheet?'Save drafts':'Save all changes';
   $('[data-save]').disabled=busy;
-  $('.activity-report-help').textContent=sheet?'Click dates to highlight activities, then choose Save & publish selected. Shift-click for a range, Ctrl/⌘-click or tap for separate rows. Ctrl/⌘+S saves drafts. Blank weeks stay empty. Use From and Through for up to a year.':'Open an activity to change details. Times are Eastern. Website edits do not change Church Calendar reservations.';
+  $('.activity-report-help').textContent=sheet?'Select dates to edit or publish together. Shift-click for a range. Use ⋮ for details and individual actions. Ctrl/⌘+S saves drafts.':'Open an activity to change details. Times are Eastern. Website edits do not change Church Calendar reservations.';
   const list=visible(),compact=compactView(),columns=compact?8:5;
 
   let lastGroup=null;
@@ -451,7 +464,15 @@ function setup(){
  tbody.addEventListener('click',event=>{
   const key=event.target.closest('[data-key]')?.dataset.key;
   const r=slots.get(key)||rows.find(r=>r.key===key);if(!r)return;
-  if(event.target.closest('[data-row-publish]'))return publishRows([r]);
+  const more=event.target.closest('[data-more]');
+  if(more&&!busy){
+   const menu=pick(more,r.title||'Activity');
+   menu.add('Details',()=>{editQueue=[];openDetails(r)});
+   if(canEdit(r)&&r.dirty&&ready(r))menu.add('Save draft',()=>saveRows([r],'save'));
+   if(eligible(r))menu.add(r.dirty?'Save & publish':r.status==='published'?'Republish':'Publish',()=>publishRows([r]));
+   if(canEdit(r)&&r.dirty)menu.add('Undo changes',()=>undo(r));
+   menu.show();return;
+  }
   if(event.target.closest('[data-undo]')&&!busy&&canEdit(r))return undo(r);
   if(event.target.closest('[data-details]')){editQueue=[];openDetails(r);}
   const action=event.target.dataset.action;if(action){if(action==='unpublish'&&!confirm('Unpublish this activity?'))return;if(action==='archive'&&!r.id){rows=rows.filter(x=>x!==r);render();}else saveRows([r],action);}
@@ -618,7 +639,7 @@ fillHosts(r);$('[data-invited]').innerHTML=AUDIENCES.map(([value,label])=>`<labe
   action('Reset column layout',()=>view=defaults());p.show()
  }
  function applyColumns(){
-  const table=$('.activity-table'),widths=[view.short?102:150,230,135,210,168,166,155,190];
+  const table=$('.activity-table'),widths=[view.short?102:150,230,135,210,168,166,128,54];
   for(const row of table.rows){
    if(row.cells.length===1){row.cells[0].colSpan=8-view.hidden.length;continue}
    const head=row.parentElement===table.tHead,cells=[...row.cells].slice(head?1:0);

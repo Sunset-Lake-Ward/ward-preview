@@ -1,0 +1,26 @@
+#activityReportPanel .gridDock[hidden],#activityReportPanel .gridDock button[hidden]{display:none!important}
+#activityReportPanel .gridDock{
+ position:sticky;bottom:8px;z-index:15;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+ width:fit-content;max-width:100%;box-sizing:border-box;margin:8px auto;padding:6px 10px;gap:6px;
+ border-radius:14px;background:#12354a;color:white;box-shadow:0 5px 18px #12354a38
+}
+#activityReportPanel .gridDock strong{color:white;font:600 15px/1.2 system-ui;padding:4px 8px}
+#activityReportPanel .gridDock button{
+ width:auto;min-width:36px;min-height:38px;padding:6px 11px!important;border:1px solid #87a7b6;border-radius:8px;
+ font:600 14px/1.2 system-ui;white-space:nowrap;cursor:pointer;background:transparent;color:white
+}
+#activityReportPanel .gridDock [data-publish]{background:#d4f5e8;color:#103f3b;border-color:transparent}
+#activityReportPanel .gridDock :is([data-revert],[data-clear-rows]){border:0;font-size:22px;padding:2px!important}
+#activityReportPanel .gridDock button:hover{background:#fff;color:#143649}
+#activityReportPanel .gridDock button:focus-visible{outline:3px solid #ffde88}
+#activityReportPanel .activity-compact td.rowTools{text-align:center;white-space:nowrap;padding:0!important}
+#activityReportPanel .activity-compact button[data-more]{display:inline-grid;place-items:center;min-width:36px;width:100%;min-height:36px;padding:0!important;border:0;border-radius:6px;color:#22526a;background:transparent;font:bold 23px/1 system-ui;cursor:pointer}
+#activityReportPanel .activity-compact button[data-more]:is(:hover,:focus-visible){background:#d9efed}
+#activityReportPanel:has(.gridDock:not([hidden])) .activity-table-wrap{scroll-padding-bottom:105px}
+@media(max-width:650px){
+ #activityReportPanel .gridDock{gap:4px;padding:5px;bottom:4px}
+ #activityReportPanel .gridDock button{min-height:42px;font-size:13px;padding:5px 7px!important}
+ #activityReportPanel .gridDock strong{font-size:13px}
+ #activityReportPanel .activity-compact button[data-more]{min-height:42px}
+}
+@media print{#activityReportPanel .gridDock{display:none!important}}
