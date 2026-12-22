@@ -1,4 +1,4 @@
-import {checkSchedule} from './availability.mjs';
+import {checkSchedule} from './availability.mjs?v=grid7';
 import {rooms as roomList} from './meetinghouse-rooms.mjs';
 
 const el=id=>document.getElementById(id);
@@ -19,6 +19,8 @@ let current,override,fromDetails=false;
 el('booking').onsubmit=e=>{
  e.preventDefault();const d=day.value,a=begin.value,b=finish.value,r=room.value,out=el('result');
  if(b<=a){out.textContent='Choose an end time after the start.';return}
+ const check=checkSchedule({start:d+'T'+a,end:d+'T'+b},r,window.previewRows?.()||[]);
+ if(check.includes('Church calendar')){out.textContent=check+'. Protected reservation. Choose another room or time.';return}
  const hit=match(r,d,a,b);
  if(!hit){out.textContent='Available for this time.';if(fromDetails){el('roomResult').textContent=out.textContent;document.querySelector('[data-detail-location]').value=r;}return}
  out.textContent='';const notify=[...roles.querySelectorAll(':checked')].map(i=>i.value).join(', ');
@@ -63,14 +65,7 @@ el('roomTab').onclick=()=>{location.hash='rooms';showRoomPage()};
 window.addEventListener('hashchange',showRoomPage);showRoomPage();
 const input=k=>details.querySelector('[data-detail-'+k+']');
 el('checkRoom').onclick=()=>{
- const start=input('start').value,end=input('end').value;
- const value=input('location').value.trim(),org=(input('org').selectedOptions[0]?.textContent||'Ward')+(input('host').value?' · '+input('host').value:'');
- el('roomResult').textContent='';
- if(!value||!start||!end||end<=start||start.slice(0,10)!==end.slice(0,10)){el('roomResult').textContent='Choose a room and times on the same date.';return}
- if(!Array.from(room.options).some(o=>o.value===value))room.add(new Option(value,value));
- if(!Array.from(group.options).some(o=>o.value===org))group.add(new Option(org,org));
- group.value=org;room.value=value;day.value=start.slice(0,10);begin.value=start.slice(11,16);finish.value=end.slice(11,16);
- fromDetails=true;el('booking').requestSubmit()
+ window.checkPreviewRoom();
 };
 for(const k of ['start','end','location','org'])input(k).addEventListener('input',()=>el('roomResult').textContent='');
 el('booking').addEventListener('click',()=>fromDetails=false);

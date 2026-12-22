@@ -1,4 +1,5 @@
-import {checkSchedule,validTime} from './availability.mjs';
+import {roomReview} from './room-review.mjs?v=grid7';
+import {checkSchedule,validTime} from './availability.mjs?v=grid7';
 import {rooms, reservationNote, roomSuggestion} from './meetinghouse-rooms.mjs';
 import {planRows,draftRows} from './youth-grid.mjs';
 import {mayEditActivity,participates,AUDIENCES,HOST_GROUPS,reportRows,groupLabel,printableReport,invitedNames,activityDate} from './activity-report-options.mjs?v=org5';
@@ -193,7 +194,7 @@ function setup(){
   paintSelection();
  });
  panel.addEventListener('keydown',e=>{
-  if(!sheetMode()||busy||panel.querySelector('dialog[open]'))return;
+  if(!sheetMode()||busy||document.querySelector('dialog[open]'))return;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){
    e.preventDefault();$('[data-save]').click();
   }
@@ -340,6 +341,7 @@ function setup(){
   if(field==="location")offerRoom(r);
  });
  function render(){
+  review.draw();
   quick.hidden=true; $('[data-pattern]').hidden=!compactView();$('[data-pattern]').disabled=busy;slots.clear();
   $('[data-clear-rows]').hidden=true;
   $('[data-edit-selected]').disabled=busy;$('[data-edit-selected]').textContent='Edit selected';
@@ -516,6 +518,13 @@ fillHosts(r);$('[data-invited]').innerHTML=AUDIENCES.map(([value,label])=>`<labe
   if(busy)return;list=list.filter(canEdit);if(!list.length){status.textContent='No editable activities selected.';return;}
   if(action==='archive'&&!confirm(`Archive ${list.length} activity? It will be removed from public listings and retained under Archived / past.`))return;
   if(!['archive','unpublish'].includes(action)){const warnings=list.flatMap(r=>possibleDuplicates(r,rows).some(other=>!calendarPairs.some(p=>(p.linked||p.decision==="separate")&&((p.w===r&&p.c===other)||(p.c===r&&p.w===other))))?[r.title]:[]);if(warnings.length&&!confirm('Possible duplicate activities found: '+warnings.join(', ')+'. Review existing events before creating another. Save anyway?'))return;}
+  if(['save','publish'].includes(action)){
+   if(document.querySelector('.roomReview[open]'))return;
+   const checked=await review.prepare(list,action);
+   if(!checked)return;
+   if(checked!==action&&list.length>1){render();status.textContent='Publication paused. Save drafts or select only resolved activities.';return}
+   action=checked;
+  }
   busy=true;render();let succeeded=0,failed=0;const savedGeneration=generation;
   for(const r of list){
    try{
@@ -550,6 +559,22 @@ fillHosts(r);$('[data-invited]').innerHTML=AUDIENCES.map(([value,label])=>`<labe
   box.querySelector('[name=location]').placeholder = roomSuggestion(roomDefaults,row.auxiliary_slug,row.audience_name) || 'Location';
  }
  window.previewRows=()=>rows;
+ const review=roomReview({rows:()=>rows,originals,render,markChanged,status,save:saveRows});
+ window.checkPreviewRoom=async()=>{
+  const r=detailRow();if(!r)return;
+  const input=name=>$('[data-detail-'+name+']');
+  const draft={...r,title:input('name').value,location:input('location').value.trim(),start:input('start').value,end:input('end').value,is_all_day:input('all-day').checked,auxiliary_slug:input('org').value,audience_name:input('host').value};
+  const result=$('#roomResult');
+  if(!validTime(draft)||!draft.location){result.textContent='Choose a room and valid times.';return}
+  if(!review.inspect(draft).hits.length){result.textContent='Available for this time.';return}
+  const choice=await review.ask(draft);
+  if(!choice){input('location').value=r.location||'';result.textContent='Previous room restored.';return}
+  if(choice.location){input('location').value=choice.location;result.textContent='Available for this time.';return}
+  const row=applyDetails();if(!row)return;
+  review.apply(row,choice);
+  if(batch.has(row.key)){refreshBulkRow(batch.get(row.key));return}
+  await saveRows([row],'save')
+ };
  const labels=['Date','Activity','Time (ET)','Location','Host','Invited','Status','Edit'];
  const pref='preview.grid.v6.'+(matchMedia('(max-width:700px)').matches?'phone':'desktop');
  const defaults=()=>({order:[0,1,2,3,4,5,6,7],hidden:[],short:false});
@@ -601,7 +626,7 @@ fillHosts(r);$('[data-invited]').innerHTML=AUDIENCES.map(([value,label])=>`<labe
      const input=c.querySelector('input');if(input&&!c.querySelector('.roomPick')){
       const btn=document.createElement('button');btn.type='button';btn.className='roomPick';btn.textContent='▾';btn.setAttribute('aria-label','Available rooms');btn.onclick=()=>chooseRoom(input);c.append(btn);
       input.addEventListener('click',()=>{if(roomReason(input,input.value))chooseRoom(input)});
-      input.addEventListener('change',()=>{if(roomReason(input,input.value)&&!popup.open)chooseRoom(input)});
+      input.addEventListener('change',()=>{if(roomReason(input,input.value)&&!popup.open)review.change(rowFor(input))});
      }
     }
    }
@@ -622,7 +647,7 @@ fillHosts(r);$('[data-invited]').innerHTML=AUDIENCES.map(([value,label])=>`<labe
  function chooseRoom(input){
   const r=rowFor(input);if(!r)return;
   const why=roomReason(input,input.value),p=pick(input,'Available rooms');
-  if(why)p.add(why,null,'pickWarn');
+  if(why){p.add(why,null,'pickWarn');if(!review.inspect(r).decision)p.add('Resolve conflict',()=>review.change(r))}
   if(!validTime(r))p.add('Set the start and end times in Details to check rooms.',null,'pickWarn');
   else{
    p.add(r.start.slice(0,10)+' · '+clockLabel(r.start.slice(11,16))+' – '+clockLabel(r.end.slice(11,16))+' ET');

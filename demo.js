@@ -28,5 +28,5 @@ function names(x){const o=orgs.find(o=>o.slug===x.org);return [o.name,o.groups[x
 function pattern(x){const w=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][x.day];return x.mode==='Once'?x.from:x.mode==='Annually'?'Annually · '+x.from.slice(5):(x.mode==='Monthly'?x.weeks.map(i=>['','1st','2nd','3rd','4th','5th','Last'][i]).join(' & '):x.mode==='Alternate'?'Every other':'Every')+' '+w}
 function overlaps(x,r,a,b){return (x.room===r||x.room==='Gym'&&r.startsWith('Gym (')||r==='Gym'&&x.room.startsWith('Gym ('))&&a<x.end&&b>x.start}
 function clock(t){let h=+t.slice(0,2);return (h%12||12)+t.slice(2)+(h<12?' AM':' PM')}
-window.plan={rules,occurs,names,pattern,overlaps,clock,orgs};
+window.plan={protectedEvent:{key:"church-demo",source_name:"church-calendar",title:"Stake meeting",location:"Room 103",start:events[0].starts_at.slice(0,16),end:events[0].ends_at.slice(0,16)},rules,occurs,names,pattern,overlaps,clock,orgs};
 })();
