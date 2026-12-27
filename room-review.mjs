@@ -1,6 +1,6 @@
-import {browse} from './picker.mjs';
-import {conflicts,validTime} from './availability.mjs?v=rooms10';
-import {rooms} from './meetinghouse-rooms.mjs?v=rooms10';
+import {browse} from './picker.mjs?v=reserved12';
+import {conflicts,validTime} from './availability.mjs?v=reserved12';
+import {rooms} from './meetinghouse-rooms.mjs?v=reserved12';
 export function roomReview({rows,originals,render,markChanged,status,save}){
  const queue=document.createElement('section'),modal=document.createElement('dialog');
  queue.className='roomQueue';modal.className='roomReview';modal.setAttribute('aria-label','Room conflict');
@@ -49,14 +49,7 @@ export function roomReview({rows,originals,render,markChanged,status,save}){
      button('Approve shared use',()=>approve(role.value));
      button('Decline request',()=>done({decision:{key,state:'Declined',by:role.value}}))
     }else{
-     button('I already have approval',()=>{
-      if(modal.querySelector('input'))return;
-      line('Which role approved sharing? Use a sample role only.');
-      const field=add(modal,'input','');field.placeholder='Example: Young Men president';field.maxLength=70;field.setAttribute('aria-label','Approving role');
-      button('Confirm shared use',()=>{if(field.value.trim())approve(field.value.trim());else field.focus()},'primary');field.focus()
-     });
-     button('Request help with approval',()=>done({decision:{key,state:'Awaiting approval',by:owners+', subgroup leaders, bishopric and site managers'}}));
-     button('Approve shared use as site manager',()=>approve('Site manager'))
+     button('Request an exception',()=>done({decision:{key,state:'Awaiting approval',by:owners+', subgroup leaders, bishopric and site managers'}}));
     }
    }
    button(review?'Close':'Cancel and keep previous room',()=>done(null));

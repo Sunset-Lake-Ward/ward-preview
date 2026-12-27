@@ -22,3 +22,11 @@ dialog.spaces[open]{display:flex;flex-direction:column;box-sizing:border-box;wid
 #directory details label{display:inline-flex;gap:5px;align-items:center;margin:6px}
 #directory input[type=checkbox]{width:19px}
 #directory details{margin:10px 0}
+.spaces header small{width:100%;font-weight:600}
+.spaces h3.reservedTitle{background:#f8e6ca;color:#674200}
+.spaces .held{background:#fff9ef;border-bottom:1px solid #eedfca;padding:9px 12px;color:#654319;font-size:14px}
+.spaces .held small{color:#625342}
+.spaces .exceptionLink{display:block;width:100%;border:0;background:transparent;text-decoration:underline}
+.spaces .exceptionPanel{width:100%;border-top:1px solid #adc7c8;padding-top:9px}
+.spaces .exceptionPanel select{display:block;width:100%;background:white;color:#153748;margin:7px 0;padding:9px}
+.spaces footer{max-height:46dvh;overflow:auto}

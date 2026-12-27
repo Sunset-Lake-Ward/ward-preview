@@ -1,7 +1,7 @@
-import {attach,setRooms} from './picker.mjs';
+import {attach,setRooms} from './picker.mjs?v=reserved12';
 import {storage,unavailable,intersects} from './catalog.mjs';
 import {directory} from './directory.mjs';
-import {rooms} from './meetinghouse-rooms.mjs?v=rooms10';
+import {rooms} from './meetinghouse-rooms.mjs?v=reserved12';
 const $=id=>document.getElementById(id),{rules,orgs,names,pattern,occurs,clock,overlaps}=window.plan;
 let editing=null;
 const feedback=t=>$('feedback').textContent=t;

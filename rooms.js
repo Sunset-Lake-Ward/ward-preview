@@ -1,12 +1,12 @@
-import {attach,setRooms} from './picker.mjs';
-import {checkSchedule} from './availability.mjs?v=rooms10';
-import {rooms as roomList} from './meetinghouse-rooms.mjs?v=rooms10';
+import {attach,setRooms} from './picker.mjs?v=reserved12';
+import {checkSchedule} from './availability.mjs?v=reserved12';
+import {rooms as roomList} from './meetinghouse-rooms.mjs?v=reserved12';
 
 const el=id=>document.getElementById(id);
 const [group,room,day,begin,finish,conflict,decision,choices,reason,confirmed,log,roles]=['group','room','day','begin','finish','conflict','decision','choices','reason','confirmed','log','roles'].map(el);
 const {rules,names,pattern,clock:time,overlaps,occurs,orgs}=window.plan;
 group.replaceChildren(...orgs.flatMap(o=>[new Option(o.name,o.name),...o.groups.map(g=>new Option(o.name+' · '+g,o.name+' · '+g))]));
-room.value='Gym';room.required=true;
+room.value='';room.required=true;
 attach(room,()=>{const [org,sub]=group.value.split(' · ');return {required:true,targets:[{start:day.value&&day.value+'T'+begin.value,end:day.value&&day.value+'T'+finish.value,auxiliary_slug:orgs.find(o=>o.name===org)?.slug,audience_name:sub}],rows:window.previewRows?.()||[],exception:v=>{setRooms(room,v);el('booking').requestSubmit()}}});
 room.onchange=()=>el('result').textContent='';
 for(const x of rules){const row=el('rows').insertRow();for(const value of [...names(x),x.room,pattern(x),time(x.start)+' – '+time(x.end)])row.insertCell().textContent=value}
@@ -21,11 +21,11 @@ return reason?['Activity',reason.slice(r.length+3),r,0,'',a,b]:null
 let current,override,fromDetails=false;
 el('booking').onsubmit=e=>{
  e.preventDefault();const d=day.value,a=begin.value,b=finish.value,r=room.value,out=el('result');
- if(!r||b<=a){out.textContent='Choose an end time after the start.';return}
+ if(!r){out.textContent='Choose rooms first.';return}if(b<=a){out.textContent='Choose an end time after the start.';return}
  const check=checkSchedule({start:d+'T'+a,end:d+'T'+b},r,window.previewRows?.()||[]);
  if(check.includes('Church calendar')){out.textContent=check+'. Protected reservation. Choose another room or time.';return}
  const hit=match(r,d,a,b);
- if(!hit){out.textContent='Available for this time.';if(fromDetails){el('roomResult').textContent=out.textContent;document.querySelector('[data-detail-location]').value=r;}return}
+ if(!hit){out.textContent='No known room conflict. Verify the Church calendar.';if(fromDetails){el('roomResult').textContent=out.textContent;document.querySelector('[data-detail-location]').value=r;}return}
  out.textContent='';const notify=[...roles.querySelectorAll(':checked')].map(i=>i.value).join(', ');
  if(!notify){out.textContent='Select at least one leadership role under Standing assignments.';return}
  current={label:group.value+' · '+r+' · '+d+' · '+a+'–'+b+' ET',notify,hit};
@@ -38,7 +38,7 @@ function showChoices(){
  conflict.close();room.nextElementSibling.click();
 }
 function panelMode(approved){
- override=approved;choices.replaceChildren();decision.hidden=false;decision.reset();
+ approved=false;override=false;choices.replaceChildren();decision.hidden=false;decision.reset();
  el('promptText').textContent=approved?'Who approved it? Use a sample name.':'Why do you need this room?';
  el('confirmLine').hidden=!approved;confirmed.required=approved;
  el('submitChoice').textContent=approved?'Override this date only':'Request help for this date';reason.focus()

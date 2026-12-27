@@ -1,8 +1,8 @@
-import {browse,attach,setRooms} from './picker.mjs';
+import {browse,attach,setRooms} from './picker.mjs?v=reserved12';
 import {unavailable} from './catalog.mjs';
-import {roomReview} from './room-review.mjs?v=rooms10';
-import {checkSchedule,validTime} from './availability.mjs?v=rooms10';
-import {rooms, reservationNote, roomSuggestion} from './meetinghouse-rooms.mjs?v=rooms10';
+import {roomReview} from './room-review.mjs?v=reserved12';
+import {checkSchedule,validTime} from './availability.mjs?v=reserved12';
+import {rooms, reservationNote, roomSuggestion} from './meetinghouse-rooms.mjs?v=reserved12';
 import {planRows,draftRows} from './youth-grid.mjs';
 import {mayEditActivity,participates,AUDIENCES,HOST_GROUPS,reportRows,groupLabel,printableReport,invitedNames,activityDate} from './activity-report-options.mjs?v=org5';
 import {possibleDuplicates} from './activity-duplicates.mjs';
@@ -601,10 +601,10 @@ fillHosts(r);$('[data-invited]').innerHTML=AUDIENCES.map(([value,label])=>`<labe
   const draft={...r,title:input('name').value,location:input('location').value.trim(),start:input('start').value,end:input('end').value,is_all_day:input('all-day').checked,auxiliary_slug:input('org').value,audience_name:input('host').value};
   const result=$('#roomResult');
   if(!validTime(draft)||!draft.location){result.textContent='Choose a room and valid times.';return}
-  if(!review.inspect(draft).hits.length){result.textContent='Available for this time.';return}
+  if(!review.inspect(draft).hits.length){result.textContent='No known room conflict. Verify the Church calendar.';return}
   const choice=await review.ask(draft);
   if(!choice){input('location').value=r.location||'';result.textContent='Previous room restored.';return}
-  if(choice.location){input('location').value=choice.location;result.textContent='Available for this time.';return}
+  if(choice.location){input('location').value=choice.location;result.textContent='No known room conflict. Verify the Church calendar.';return}
   const row=applyDetails();if(!row)return;
   review.apply(row,choice);
   if(batch.has(row.key)){refreshBulkRow(batch.get(row.key));return}
@@ -676,7 +676,7 @@ fillHosts(r);$('[data-invited]').innerHTML=AUDIENCES.map(([value,label])=>`<labe
  function flagRooms(){
   for(const input of tbody.querySelectorAll('[data-inline=location]')){
    const why=roomReason(input,input.value);const b=input.closest('td').querySelector('.roomPick');if(!b)continue;
-   b.textContent=why?'⚠ ▾':'▾';b.title=why||'Available rooms';b.classList.toggle('occupied',!!why);input.title=why||input.value
+   b.textContent=why?'⚠ ▾':'▾';b.title=why||'Check room schedule';b.classList.toggle('occupied',!!why);input.title=why||input.value
   }
  }
  function chooseRoom(input){
