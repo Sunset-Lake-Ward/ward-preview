@@ -1,5 +1,6 @@
-import {conflicts,validTime} from './availability.mjs?v=grid7';
-import {rooms} from './meetinghouse-rooms.mjs';
+import {browse} from './picker.mjs';
+import {conflicts,validTime} from './availability.mjs?v=rooms10';
+import {rooms} from './meetinghouse-rooms.mjs?v=rooms10';
 export function roomReview({rows,originals,render,markChanged,status,save}){
  const queue=document.createElement('section'),modal=document.createElement('dialog');
  queue.className='roomQueue';modal.className='roomReview';modal.setAttribute('aria-label','Room conflict');
@@ -39,10 +40,7 @@ export function roomReview({rows,originals,render,markChanged,status,save}){
    line(step+[r.title||'Untitled activity',r.location,r.start.replace('T',' '),r.end?'to '+r.end.replace('T',' '):'through midnight','ET'].join(' · '));
    for(const h of hits)line(h.label,'notice');
    line(locked?'Choose another room or change the official reservation through the Church calendar. Ward approvals cannot override it.':'Shared use applies only to this occurrence. The original reservation stays in place.');
-   const select=add(modal,'select','');select.setAttribute('aria-label','Available rooms');
-   for(const [name] of rooms.slice(1))if(!conflicts(r,name,rows()).length)select.add(new Option(name,name));
-   if(select.length)button('Use available room',()=>done({location:select.value}),'primary');
-   else line('No rooms available. Cancel to change the time.');
+   button('Choose available rooms',()=>browse({value:r.location,targets:[r],rows:rows(),required:true,apply:location=>done({location})}),'primary');
    if(!locked){
     const approve=by=>done({decision:{key,state:'Approved for shared use',by}});
     if(review){

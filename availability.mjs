@@ -1,5 +1,4 @@
-const norm=s=>(s||'').trim().toLowerCase();
-const same=(a,b)=>a===b||a==='gym'&&b.startsWith('gym (')||b==='gym'&&a.startsWith('gym (');
+import {intersects as same,norm} from './catalog.mjs';
 const next=d=>new Date(Date.parse(d)+86400000).toISOString().slice(0,10);
 function interval(r){
  if(!r.start)return [];

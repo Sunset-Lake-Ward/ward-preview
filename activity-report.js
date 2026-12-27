@@ -1,6 +1,8 @@
-import {roomReview} from './room-review.mjs?v=grid7';
-import {checkSchedule,validTime} from './availability.mjs?v=grid7';
-import {rooms, reservationNote, roomSuggestion} from './meetinghouse-rooms.mjs';
+import {browse,attach,setRooms} from './picker.mjs';
+import {unavailable} from './catalog.mjs';
+import {roomReview} from './room-review.mjs?v=rooms10';
+import {checkSchedule,validTime} from './availability.mjs?v=rooms10';
+import {rooms, reservationNote, roomSuggestion} from './meetinghouse-rooms.mjs?v=rooms10';
 import {planRows,draftRows} from './youth-grid.mjs';
 import {mayEditActivity,participates,AUDIENCES,HOST_GROUPS,reportRows,groupLabel,printableReport,invitedNames,activityDate} from './activity-report-options.mjs?v=org5';
 import {possibleDuplicates} from './activity-duplicates.mjs';
@@ -552,6 +554,7 @@ fillHosts(r);$('[data-invited]').innerHTML=AUDIENCES.map(([value,label])=>`<labe
   if(!['archive','unpublish'].includes(action)){const warnings=list.flatMap(r=>possibleDuplicates(r,rows).some(other=>!calendarPairs.some(p=>(p.linked||p.decision==="separate")&&((p.w===r&&p.c===other)||(p.c===r&&p.w===other))))?[r.title]:[]);if(warnings.length&&!confirm('Possible duplicate activities found: '+warnings.join(', ')+'. Review existing events before creating another. Save anyway?'))return;}
   if(['save','publish'].includes(action)){
    if(document.querySelector('.roomReview[open]'))return;
+   if(list.some(r=>unavailable(r.location))){status.textContent='A selected room is disabled. Choose another room.';return}
    const checked=await review.prepare(list,action);
    if(!checked)return;
    if(checked!==action&&list.length>1){render();status.textContent='Publication paused. Save drafts or select only resolved activities.';return}
@@ -656,7 +659,7 @@ fillHosts(r);$('[data-invited]').innerHTML=AUDIENCES.map(([value,label])=>`<labe
      const span=c.querySelector('[data-pick] span');if(span){span.dataset.full??=span.textContent;span.textContent=view.short?span.dataset.full.split(', ').at(-1):span.dataset.full}
     }else if(id===3){
      const input=c.querySelector('input');if(input&&!c.querySelector('.roomPick')){
-      const btn=document.createElement('button');btn.type='button';btn.className='roomPick';btn.textContent='▾';btn.setAttribute('aria-label','Available rooms');btn.onclick=()=>chooseRoom(input);c.append(btn);
+      const btn=document.createElement('button');btn.type='button';btn.className='roomPick';btn.textContent='▾';btn.setAttribute('aria-label','Choose rooms and view map');btn.onclick=()=>chooseRoom(input);c.append(btn);
       input.addEventListener('click',()=>{if(roomReason(input,input.value))chooseRoom(input)});
       input.addEventListener('change',()=>{if(roomReason(input,input.value)&&!popup.open)review.change(rowFor(input))});
      }
@@ -677,21 +680,14 @@ fillHosts(r);$('[data-invited]').innerHTML=AUDIENCES.map(([value,label])=>`<labe
   }
  }
  function chooseRoom(input){
-  const r=rowFor(input);if(!r)return;
-  const why=roomReason(input,input.value),p=pick(input,'Available rooms');
-  if(why){p.add(why,null,'pickWarn');if(!review.inspect(r).decision)p.add('Resolve conflict',()=>review.change(r))}
-  if(!validTime(r))p.add('Set the start and end times in Details to check rooms.',null,'pickWarn');
-  else{
-   p.add(r.start.slice(0,10)+' · '+clockLabel(r.start.slice(11,16))+' – '+clockLabel(r.end.slice(11,16))+' ET');
-   const busy=[];
-   for(const [name] of rooms.slice(1)){
-    const reason=roomReason(input,name);
-    if(reason)busy.push(reason);else p.add(name,()=>{input.value=name;input.dispatchEvent(new Event('input',{bubbles:true}));flagRooms()})
-   }
-   if(busy.length){p.add('Unavailable',null,'pickTop');for(const reason of busy)p.add(reason,null,'pickWarn')}
-  }
-  p.add('Open activity details',()=>openDetails(r));p.show()
+  const r=rowFor(input);if(!r||!canEdit(r))return;
+  browse({value:input.value,targets:[r],rows,apply:v=>setRooms(input,v),exception:v=>setRooms(input,v)})
  }
+ function combined(drafts){return [...rows.filter(r=>!drafts.some(x=>x.key===r.key)),...drafts]}
+ attach($('[data-detail-location]'),()=>{
+  const field=k=>$('[data-detail-'+k+']'),r={...detailRow(),start:field('start').value,end:field('end').value,is_all_day:field('all-day').checked,auxiliary_slug:field('org').value,audience_name:field('host').value};
+  return {targets:[r],rows:combined([...batch.values()].map(x=>x.row)),exception:v=>{setRooms(field('location'),v);window.checkPreviewRoom()}}
+ });
  tbody.addEventListener('input',e=>{if(e.target.dataset.inline)flagRooms()});
  function addHandles(box){
   for(const label of box.querySelectorAll('label')){
@@ -768,7 +764,7 @@ fillHosts(r);$('[data-invited]').innerHTML=AUDIENCES.map(([value,label])=>`<labe
    openDetails(row);
    for (const action of ['save','publish','archive','unpublish']) $('[data-detail-'+action+']').hidden = true;
   };
-  addHandles(box);$('[data-bulk-rows]').append(box);
+  addHandles(box);attach(box.querySelector('[name=location]'),()=>({targets:[row],rows:combined([...batch.values()].map(x=>x.row))}));$('[data-bulk-rows]').append(box);
  }
  $('[data-review]').onclick=()=>{
   const seen=new Set(),pairs=[];
@@ -881,8 +877,10 @@ fillHosts(r);$('[data-invited]').innerHTML=AUDIENCES.map(([value,label])=>`<labe
    message.textContent=count+' changed. Apply changes returns to the sheet without saving or publishing.';
    find('[data-apply-grid]').disabled=!count;
   }
+  attach(top.querySelector('[name=location]'),()=>({targets:drafts,rows:rows.filter(x=>!drafts.some(d=>d.key===x.key))}));
   function draw(){
    lines.innerHTML=drafts.map(r=>`<tr><th>${formatDay(r.start.slice(0,10))}</th>${cells(r)}</tr>`).join('');
+   Array.from(lines.rows).forEach((tr,i)=>attach(tr.querySelector('[name=location]'),()=>({targets:[drafts[i]],rows:combined(drafts)})));
    highlight();
   }
   function put(r,k,v){

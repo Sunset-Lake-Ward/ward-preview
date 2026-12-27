@@ -1,0 +1,20 @@
+export const storage='wardRoomCatalog10';
+const halves=['Gym (Chapel Side)','Gym (Platform Side)'],yw=['Room 105','Room 106','Room 107'];
+const original=['Chapel',...halves,'Kitchen',...Array.from({length:10},(_,i)=>'Room '+(102+i)),'Relief Society Room','Primary Room','Platform / Nursery','High Council Room','Parking Lot','Pavilion'];
+const groups=[{name:'Entire Gym',ids:halves},{name:'All Young Women rooms',ids:yw}];
+export const catalog=JSON.parse(localStorage.getItem(storage)||'null')||{items:original.map(name=>({id:name,name,aliases:[]})),groups};
+export const norm=x=>String(x||'').trim().toLowerCase().replace(/\s+/g,' ');
+const index=new Map();
+export const active=catalog.items.filter(x=>!x.disabled);
+export const nameOf=id=>catalog.items.find(x=>x.id===id)?.name||id;
+for(const x of catalog.items)for(const alias of [x.name,...x.aliases,...(original.includes(x.id)?[x.id]:[])])index.set(norm(alias),[x.id]);
+for(const g of catalog.groups)index.set(norm(g.name),g.ids);
+for(const n of ['Gym','Entire Gym','Whole Gym','Cultural Hall'])index.set(norm(n),halves);
+for(const n of ['Young Women Room (105–107)','Young Women Room (105-107)','All Young Women rooms','YW Room (105-107)'])index.set(norm(n),yw);
+for(const n of ['Platform','Nursery'])index.set(norm(n),['Platform / Nursery']);
+for(let i=102;i<=111;i++)index.set(String(i),['Room '+i]);
+export const parts=value=>[...new Set(String(value||'').split(/[,;\n]+/).flatMap(v=>index.get(norm(v))||[v.trim()]).filter(Boolean))];
+export function intersects(a,b){const keys=new Set(parts(a).map(norm));return parts(b).some(id=>keys.has(norm(id)))}
+export const summary=set=>[...set].map(nameOf).join(', ');
+export const unavailable=v=>parts(v).some(id=>catalog.items.some(x=>x.id===id&&x.disabled));
+window.plan.overlaps=(x,r,a,b)=>intersects(x.room,r)&&a<x.end&&b>x.start;

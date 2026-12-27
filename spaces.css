@@ -1,0 +1,24 @@
+dialog.spaces[open]{display:flex;flex-direction:column;box-sizing:border-box;width:min(94vw,510px);height:min(90dvh,735px);padding:0;margin:auto;border:1px solid #a5c4c3;border-radius:17px;color:#17394a;background:white;font:16px/1.35 system-ui;box-shadow:0 15px 60px #1236}
+.spaces::backdrop{background:#0d2a3ba6}
+.spaces header,.spaces footer{position:static;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#eef7f5;color:#143746;padding:12px 16px}
+.spaces h2,.spaces h3{font:600 19px system-ui;color:inherit;margin:0 auto 0 0}
+.spaces button,button.browseRooms{background:white;color:#155560;border:1px solid #acccca;border-radius:8px;cursor:pointer;font:600 14px system-ui;padding:8px;min-height:38px;width:auto}
+.spaces .useRooms{background:#155560;color:white;margin-left:auto}
+.spaces button:disabled{opacity:.45;cursor:default}
+.spaces small{display:block;font:13px/1.4 system-ui;color:#536976}
+.spaces footer small{width:100%;max-height:54px;overflow:auto;overflow-wrap:anywhere}
+.spaceList{overflow:auto;overscroll-behavior:contain;padding:8px 16px;flex:1}
+.spaces label{display:flex;gap:12px;align-items:center;padding:10px 12px;margin:0;min-height:28px;font:15px system-ui;cursor:pointer;border-bottom:1px solid #e1ebeb}
+.spaces label input[type=checkbox]{width:20px;height:20px;min-height:0;flex:none;accent-color:#176b65;margin:0}
+.spaces label.parent,.spaces h3{margin:12px 0 0;background:#eaf3f3;padding:10px;border-radius:7px;font:bold 15px system-ui}
+.spaces .taken{color:#72562e;background:#fff8eb}
+.spaces label:has(:checked){background:#e0f6ef}
+.spaces summary{color:#106274;font-weight:bold;cursor:pointer;padding:8px 0}
+.spaces .pan{overflow:auto;max-height:46vh}.pan img{width:100%}.pan img.zoom{width:980px;max-width:none}
+#activityReportPanel button.browseRooms{font-size:13px;min-height:28px;padding:3px 7px;width:auto}
+#directory article{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-bottom:1px solid #d3e1df;padding:6px}
+#directory article input{flex:1;min-width:110px;width:140px}
+#directory article button{padding:6px 10px}
+#directory details label{display:inline-flex;gap:5px;align-items:center;margin:6px}
+#directory input[type=checkbox]{width:19px}
+#directory details{margin:10px 0}

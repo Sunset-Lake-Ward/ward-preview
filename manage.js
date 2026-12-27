@@ -1,4 +1,7 @@
-import {rooms} from './meetinghouse-rooms.mjs';
+import {attach,setRooms} from './picker.mjs';
+import {storage,unavailable,intersects} from './catalog.mjs';
+import {directory} from './directory.mjs';
+import {rooms} from './meetinghouse-rooms.mjs?v=rooms10';
 const $=id=>document.getElementById(id),{rules,orgs,names,pattern,occurs,clock,overlaps}=window.plan;
 let editing=null;
 const feedback=t=>$('feedback').textContent=t;
@@ -19,7 +22,18 @@ $('addOrg').onsubmit=e=>{e.preventDefault();const name=$('newName').value.trim()
 function options(){const old=$('org').value;$('org').replaceChildren(...orgs.map(o=>new Option(o.name,o.slug)));$('org').value=old||'primary';subs()}
 function subs(){const o=orgs.find(x=>x.slug===$('org').value);$('sub').replaceChildren(new Option('Whole organization','-1'),...o.groups.map((g,i)=>new Option(g,i)))}
 $('org').onchange=subs;
-for(const [room] of rooms)$('space').add(new Option(room,room));
+directory($('directory'));
+$('directoryBtn').onclick=()=>location.hash='directory';
+function collision(x){
+ for(const r of rules.filter(r=>r.id!==editing&&overlaps(r,x.room,x.start,x.end))){
+  const start=Date.parse(r.from>x.from?r.from:x.from);
+  for(let i=0;i<366*9;i++){const d=new Date(start+i*86400000).toISOString().slice(0,10);if(r.until&&d>r.until||x.until&&d>x.until)break;if(occurs(x,d)&&occurs(r,d))return 'Conflict on '+d+' with '+names(r).join(' / ')}
+ }
+ const events=window.sample.events.map(e=>({...e,start:e.starts_at.slice(0,16),end:e.ends_at.slice(0,16)})).concat(window.plan.protectedEvent);
+ for(const e of events)if(intersects(e.location,x.room)&&occurs(x,e.start.slice(0,10))&&e.start.slice(11)<x.end&&e.end.slice(11)>x.start&&!(e.auxiliary_slug===x.org&&(x.sub===-1||e.audience_name===names(x)[1])))return 'Conflict with '+e.title+' on '+e.start.slice(0,10);
+ return ''
+}
+attach($('space'),()=>({required:true,reason:room=>{const x=draft();return x.from&&collision({...x,room})}}));
 for(const [i,d] of ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].entries())$('day').add(new Option(d,i));
 ['1st','2nd','3rd','4th','5th','Last'].forEach((v,i)=>$('weeks').insertAdjacentHTML('beforeend','<label><input type=checkbox value="'+(i+1)+'"> '+v+'</label>'));
 function draft(){const x={id:editing||crypto.randomUUID()};for(const k of ['org','sub','day','mode','from','until','start','end'])x[k]=$(k).value;x.room=$('space').value;x.sub=+x.sub;x.day=+x.day;x.weeks=[...$('weeks').querySelectorAll(':checked')].map(i=>+i.value);if(x.mode==='Once')x.until='';return x}
@@ -36,12 +50,9 @@ function renderRules(){$('list').replaceChildren();for(const x of rules){
  a.querySelector('button').onclick=()=>{edit(x);$('title').scrollIntoView()};a.querySelectorAll('button')[1].onclick=()=>{if(confirm('Remove this sample assignment?')){rules.splice(rules.indexOf(x),1);store();if(editing===x.id)edit()}};$('list').append(a)}}
 $('assignment').oninput=refresh;$('assignment').onchange=refresh;$('cancel').onclick=()=>edit();
 $('assignment').onsubmit=e=>{e.preventDefault();const x=draft();if(x.end<=x.start||!upcoming(x,1).length){$('error').textContent='Check the date range, selected weeks and end time.';return}
-for(const r of rules.filter(r=>r.id!==editing&&overlaps(r,x.room,x.start,x.end))){
- const start=Date.parse(r.from>x.from?r.from:x.from);
- for(let i=0;i<366*9;i++){const d=new Date(start+i*86400000).toISOString().slice(0,10);if(r.until&&d>r.until||x.until&&d>x.until)break;if(occurs(x,d)&&occurs(r,d)){$('error').textContent='Conflict on '+d+' with '+names(r).join(' / ')+'. Edit the existing assignment or choose another time or room.';return}}
-}
+const problem=unavailable(x.room)?'Choose active rooms.':collision(x);if(problem){$('error').textContent=problem;return}
 if(editing)rules[rules.findIndex(r=>r.id===editing)]=x;else rules.push(x);store();edit();feedback('Saved in this browser.');$('list').scrollIntoView()};
-function switchPanel(){const room=location.hash==='#assign';$('groupsPanel').hidden=room;$('roomsPanel').hidden=!room;$('roomsBtn').classList.toggle('active',room);$('groupsBtn').classList.toggle('active',!room);renderRules();refresh()}
+function switchPanel(){const dir=location.hash==='#directory';$('directory').hidden=!dir;$('directoryBtn').classList.toggle('active',dir);const room=location.hash==='#assign';$('groupsPanel').hidden=room||dir;$('roomsPanel').hidden=!room;$('roomsBtn').classList.toggle('active',room);$('groupsBtn').classList.toggle('active',!room&&!dir);renderRules();refresh()}
 $('groupsBtn').onclick=()=>location.hash='groups';$('roomsBtn').onclick=()=>location.hash='assign';window.onhashchange=switchPanel;
-$('reset').onclick=()=>{if(confirm('Reset all sample groups and rooms in this browser?')){localStorage.removeItem('wardPreviewGroups2');localStorage.removeItem('wardPreviewRooms2');location.reload()}};
+$('reset').onclick=()=>{if(confirm('Reset all sample groups and rooms in this browser?')){localStorage.removeItem(storage);localStorage.removeItem('wardPreviewGroups2');localStorage.removeItem('wardPreviewRooms2');location.reload()}};
 renderGroups();options();edit();switchPanel()
