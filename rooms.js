@@ -38,13 +38,13 @@ function showChoices(){
  conflict.close();room.nextElementSibling.click();
 }
 function panelMode(approved){
- approved=false;override=false;choices.replaceChildren();decision.hidden=false;decision.reset();
- el('promptText').textContent=approved?'Who approved it? Use a sample name.':'Why do you need this room?';
- el('confirmLine').hidden=!approved;confirmed.required=approved;
- el('submitChoice').textContent=approved?'Override this date only':'Request help for this date';reason.focus()
+ decision.dataset.prior=String(approved);override=false;choices.replaceChildren();decision.hidden=false;decision.reset();
+ el('promptText').textContent=approved?'Who approved it and when? Use sample details.':'Why do you need this room?';
+ el('confirmLine').hidden=true;confirmed.required=false;
+ el('submitChoice').textContent=approved?'Request leader confirmation':'Request help for this date';reason.focus()
 }
 decision.onsubmit=e=>{
- e.preventDefault();const item=current,note=reason.value.trim(),card=document.createElement('article');
+ e.preventDefault();const item=current,note=(decision.dataset.prior==='true'?'Prior approval reported, awaiting confirmation · ':'')+reason.value.trim(),card=document.createElement('article');
  if(!log.children.length)log.replaceChildren();log.prepend(card);
  function draw(state){
  card.replaceChildren();const title=document.createElement('b');title.textContent=state+' · '+item.label;card.append(title);

@@ -39,7 +39,7 @@
 <details><summary>Leadership notifications</summary><p>Sample roles to notify together for exception requests and courtesy updates</p><div id=roles></div></details></section>
 <section><h2>Requests &amp; history</h2><div id=log aria-live=polite>No requests yet.</div></section></div>
 <dialog id=conflict><h2>Room scheduling conflict</h2><p id=warning></p><p id=recipients></p>
-<button onclick="showChoices()">Choose another available room</button><button onclick="panelMode(false)">I need help getting approval</button>
+<button onclick="showChoices()">Choose another available room</button><button onclick="panelMode(false)">I need help getting approval</button><button onclick="panelMode(true)">I already received approval</button>
 <div id=choices></div><form id=decision hidden><label><span id=promptText></span><input required pattern=".*\S.*" id=reason maxlength=100></label><label id=confirmLine><input id=confirmed type=checkbox> I coordinated with the affected group.</label><button class=primary id=submitChoice></button></form>
 <button onclick="conflict.close()">Cancel</button></dialog>
-</div></section></main><script src="demo.js?v=planner13"></script><script type=module src="activity-report.js?v=planner13"></script><script type=module src="rooms.js?v=planner13"></script></body></html>
+</div></section></main><script src="demo.js?v=planner13"></script><script type=module src="activity-report.js?v=planner13"></script><script type=module src="rooms.js?v=phone15"></script><script type=module src="phone-planner.js?v=15"></script></body></html>
