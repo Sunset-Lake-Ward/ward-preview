@@ -1,3 +1,4 @@
+import {assign,schedule} from './assignment-defaults.mjs';
 import {browse,attach,setRooms} from './picker.mjs?v=reserved12';
 import {unavailable} from './catalog.mjs';
 import {roomReview} from './room-review.mjs?v=reserved12';
@@ -19,7 +20,7 @@ function setup(){
  <div class="leader-calendar" hidden><div class="leader-month-controls"><button type="button" class="button secondary" data-month-prev aria-label="Previous month">Previous</button><h3 data-month-title></h3><button type="button" class="button secondary" data-month-next aria-label="Next month">Next</button></div><p>Choose a date to add an activity, or an event to edit its details. Unpublished activities stay private until published.</p><div data-month-grid class="leader-month-grid"></div></div><p role="status" aria-live="polite" data-status></p><div class="calendar-key"><strong>Key</strong><span>Blank = Website</span><span class="origin-church">● Church = Church calendar</span><span>↔ Linked = both calendars</span><span>⚠ Review = tap for details</span></div><div class="activity-table-wrap"><table class="activity-table"><thead><tr><th><input type="checkbox" data-all aria-label="Select visible activities"></th><th>Activity</th><th>Information</th><th>Links</th><th>Status &amp; actions</th></tr></thead><tbody></tbody></table></div>
  <dialog class="activity-detail calendar-review" data-sync-panel><form method="dialog"><button class="button">Close</button></form><h3>Calendar matches</h3><p>Linked listings use website details and fill gaps from the Church calendar. Reservations stay on the Church calendar. Drafts remain private.</p><p role="status" data-sync-message></p><div data-sync-items></div></dialog>
  <dialog class="activity-detail" data-audit><form method="dialog"><button class="button">Close</button><h3>Possible duplicates</h3><p>Similar titles on the same date may be separate activities. Check both before archiving a copy in the report. This does not cancel a Church reservation.</p><div data-pairs></div></form></dialog>
- <dialog class="activity-bulk activity-detail"><form method="dialog"><h3>Bulk add activities</h3><p>Drag ↓ down a column to copy a value, or tap it to replace all values below. Times are Eastern.</p><div class="bulk-scroll"><div class="bulk-head"><span>Activity</span><span>Start</span><span>End</span><span>Organization</span><span>Location / notes</span><span>More</span></div><div data-bulk-rows></div></div><p role="status" data-bulk-status></p><button type="button" class="button secondary" data-bulk-more>Add another row</button><div class="activity-dialog-actions"><button formnovalidate value="cancel" class="button secondary">Cancel</button><button type="button" class="button" data-bulk-apply>Add all to report</button></div></form></dialog>
+ <dialog class="activity-bulk activity-detail"><form method="dialog"><h3>Bulk add activities</h3><p>Drag ↓ down a column to copy a value, or tap it to replace all values below. Times are Eastern.</p><div class="bulk-scroll"><div class="bulk-head"><span>#</span><span>Activity</span><span>Start</span><span>End</span><span>Host</span><span>Location / notes</span><span>More</span></div><div data-bulk-rows></div></div><p role="status" data-bulk-status></p><button type="button" class="button secondary" data-bulk-more>Add another row</button><div class="activity-dialog-actions"><button formnovalidate value="cancel" class="button secondary">Cancel</button><button type="button" class="button" data-bulk-apply>Add all to report</button></div></form></dialog>
  <dialog class="activity-detail" data-edit-dialog><form method="dialog"><h3>Activity details</h3><p data-detail-title></p><label>Activity<input data-detail-name maxlength="200"></label><label>Organization<select data-detail-org></select></label><label>Hosting subgroup<select data-detail-host></select></label><details class="activity-invitations"><summary>Who is invited?</summary><div data-invited></div></details><label>Location / public notes<input data-detail-location list="meetinghouseRoomChoices" maxlength="2000" aria-describedby="meetinghouseLocationHelp"></label><datalist id="meetinghouseRoomChoices">${rooms.map(([name])=>`<option value="${name}"></option>`).join("")}</datalist><p id="meetinghouseLocationHelp">Choose a room or type another location. ${reservationNote} <a href="#rooms" rel="noopener">Room assignments</a></p><button type="button" class="button secondary" data-use-room hidden></button><div class="activity-detail-dates"><label>Start (Eastern)<input data-detail-start type="datetime-local"></label><label>End (Eastern)<input data-detail-end type="datetime-local"></label></div><div><button type="button" id="checkRoom">Check room availability</button> <span role="status" id="roomResult"></span></div><label class="activity-all-day"><input data-detail-all-day type="checkbox"> All day</label><label>Description<textarea data-description maxlength="20000"></textarea></label><label>Connected signup<select data-detail-signup></select></label><label hidden>Event flyer or image<input data-event-flyer type="file" accept="image/jpeg,image/png,image/webp,application/pdf"><small>JPG, PNG, WebP, or PDF up to 10 MB. Flyers appear publicly when the event is published.</small></label><a data-current-flyer target="_blank" rel="noopener noreferrer" hidden>View attached flyer</a><label>Link<input data-url type="url" placeholder="https://..."></label><label>Link label<input data-label maxlength="120" placeholder="More information"></label><p>Preview only. No changes are sent to the ward site.</p><div class="activity-duplicate-warning" role="status" data-duplicate-warning hidden></div><p role="status" data-dialog-status></p><div class="activity-dialog-actions"><button type="button" class="button secondary" data-detail-archive>Archive</button><button class="button secondary" value="cancel">Cancel</button><button class="button secondary" type="button" data-detail-apply>Apply to row</button><button class="button" type="button" data-detail-save>Save event</button><button class="button secondary" type="button" data-detail-unpublish>Unpublish</button><button class="button" type="button" data-detail-publish>Publish event</button></div></form></dialog>`;
  dashboard.append(panel);const $=s=>panel.querySelector(s),tbody=$('tbody'),status=$('[data-status]'),dialog=$('[data-edit-dialog]'),bulk=$('.activity-bulk');
  let editQueue=[],roomDefaults=[],member=null,orgs=[],signups=[],rows=[],busy=false,loaded=false,generation=0,detailKey=null,calendarView=false,month=new Date(new Date().getFullYear(),new Date().getMonth(),1),handledRequest=false;
@@ -113,9 +114,9 @@ function setup(){
    const [revisions,links,os,es,ss]=await Promise.all([api("rpc/planner_revisions",{method:"POST",body:{}}),readPairs(),api('auxiliaries?select=slug,name&is_active=eq.true&order=display_order'),pages('events?select=*&is_practice=eq.false&order=starts_at.desc,id.asc'),pages('signup_sheets?select=id,slug,title,auxiliary_slug,status,visibility&is_practice=eq.false&order=title.asc,id.asc')]);
    const defaults=await api('meetinghouse_room_defaults?select=auxiliary_slug,subgroup,room_name').catch(()=>[]);
    if(g!==generation)return;roomDefaults=defaults;orgs=os;signups=ss;const drafts=new Map(revisions.map(d=>[d.id,d]));
-   rows=es.map(e=>fromEvent(drafts.has(e.id)?{...e,...drafts.get(e.id),status:'submitted'}:e)).map(remember);pairData=links;indexPairs();loaded=true;
+   rows=es.map(e=>fromEvent(drafts.has(e.id)?{...e,...drafts.get(e.id),status:'submitted'}:e)).map(assign).map(remember);pairData=links;indexPairs();loaded=true;
    $('[data-org]').innerHTML='<option value="">All available organizations</option>'+orgs.map(o=>`<option value="${esc(o.slug)}">${esc(o.name)}</option>`+(HOST_GROUPS[o.slug]||[]).map(g=>`<option value="${esc(o.slug+'|'+g)}">${esc(o.name+' / '+g)}</option>`).join('')).join('');
-   $('[data-org]').value=priorFilter??(member.auxiliary_slug||'');$('[data-publish]').hidden=!publishable();status.textContent=`${rows.length} activities loaded. All changes are simulated and reset on reload.`;render();handleEntry();
+   $('[data-org]').value=priorFilter??(new URLSearchParams(location.search).has('priests')?'young-men|'+HOST_GROUPS['young-men'][2]:member.auxiliary_slug||'');$('[data-publish]').hidden=!publishable();status.textContent=`${rows.length} activities loaded. All changes are simulated and reset on reload.`;render();handleEntry();
   }catch(e){status.textContent=e.message;}
  }
  function orgName(slug){return orgs.find(o=>o.slug===slug)?.name||slug||'Ward-wide';}
@@ -142,6 +143,7 @@ function setup(){
   if(refresh){render();status.textContent='Row changes undone.';}
  }
  function markChanged(r){
+  assign(r);
   r.dirty=!!r.pendingFlyer||r.savedValues!==signatureOf(r);
   r.message=r.dirty?'Unsaved changes':'';
   if(!r.dirty&&r.placeholder&&!r.id&&rows.includes(r)){
@@ -191,6 +193,7 @@ function setup(){
  }
  function reflect(r,tr){
   markChanged(r);
+  const room=tr.querySelector("[data-inline=location]");if(room&&room.value!==r.location)room.value=r.location;
   tr.classList.toggle('activity-dirty',r.dirty);
   tr.querySelector('.activity-row-status').textContent=r.dirty?'Unsaved':r.status==='published'?'Published':'Unpublished';
   controls();
@@ -321,9 +324,16 @@ function setup(){
   const org=$('[data-org]').value;
   let planned;
   try{
-   planned=!youthMode()||$('[data-view]').value!=='upcoming'?list:planRows(list,org,$('[data-from]').value,$('[data-to]').value,localDateTime(Date.now()).slice(0,10),$('[data-search]').value,date=>{
-    const r=makeRow(date);r.location='';r.placeholder=true;remember(r);slots.set(r.key,r);return r;
-   });
+   const from=$('[data-from]').value||localDateTime(Date.now()).slice(0,10),to=$('[data-to]').value;
+   const blank=(date,values={genericSlot:true})=>{
+    const r=Object.assign(makeRow(date),values,{location:'',placeholder:true});
+    remember(assign(r));slots.set(r.key,r);return r;
+   };
+   planned=list;
+   if(org&&$('[data-view]').value==='upcoming'&&!$('[data-search]').value.trim()&&allowedOrg({slug:org.split('|')[0]})){
+    if(youthMode())planned=planRows(list,org,from,to,from,'',day=>blank(day));
+    planned=schedule(planned,org,from,to,blank);
+   }
   }catch(e){status.textContent=e.message;planned=list;}
   const head=$('.activity-table thead tr');
   head.dataset.layout='sheet';
@@ -485,7 +495,7 @@ function setup(){
   const flyer=$('[data-event-flyer]').files[0];
   if(flyer&&(!['image/jpeg','image/png','image/webp','application/pdf'].includes(flyer.type)||flyer.size>10485760))
    throw Error('Choose a JPG, PNG, WebP, or PDF up to 10 MB.');
-const signup=signups.find(x=>x.id===$('[data-detail-signup]').value&&x.auxiliary_slug===$('[data-detail-org]').value);const url=safeLink(signup?new URL('/signup.html?slug='+encodeURIComponent(signup.slug),location.origin).href:$('[data-url]').value.trim());if(url!==r.action_url)r.signup_id=null;r.audience_name=$('[data-detail-host]').value;r.invited_audiences=[...$('[data-invited]').querySelectorAll('input:checked')].map(x=>x.value);r.title=$('[data-detail-name]').value;r.location=$('[data-detail-location]').value;if(r.auxiliary_slug!==$('[data-detail-org]').value)r.signup_id=null;r.auxiliary_slug=$('[data-detail-org]').value;r.start=$('[data-detail-start]').value;r.end=$('[data-detail-end]').value;r.is_all_day=$('[data-detail-all-day]').checked;r.description=$('[data-description]').value;if(flyer){r.pendingFlyer=flyer;r.uploadedFlyer=null;}r.action_url=url;r.action_label=signup?'Sign up':$('[data-label]').value.trim();r.signup_id=signup?.id||null;if(slots.delete(r.key))rows.push(r);markChanged(r);r.request=null;dialog.close();if(batch.has(r.key))refreshBulkRow(batch.get(r.key));else render();return r;}catch(e){$('[data-dialog-status]').textContent=e.message;}}
+const signup=signups.find(x=>x.id===$('[data-detail-signup]').value&&x.auxiliary_slug===$('[data-detail-org]').value);const url=safeLink(signup?new URL('/signup.html?slug='+encodeURIComponent(signup.slug),location.origin).href:$('[data-url]').value.trim());if(url!==r.action_url)r.signup_id=null;r.audience_name=$('[data-detail-host]').value;r.invited_audiences=[...$('[data-invited]').querySelectorAll('input:checked')].map(x=>x.value);r.title=$('[data-detail-name]').value;r.location=$('[data-detail-location]').value;r.autoRoom=detailDefault;if(r.auxiliary_slug!==$('[data-detail-org]').value)r.signup_id=null;r.auxiliary_slug=$('[data-detail-org]').value;r.start=$('[data-detail-start]').value;r.end=$('[data-detail-end]').value;r.is_all_day=$('[data-detail-all-day]').checked;r.description=$('[data-description]').value;if(flyer){r.pendingFlyer=flyer;r.uploadedFlyer=null;}r.action_url=url;r.action_label=signup?'Sign up':$('[data-label]').value.trim();r.signup_id=signup?.id||null;if(slots.delete(r.key))rows.push(r);markChanged(r);r.request=null;dialog.close();if(batch.has(r.key))refreshBulkRow(batch.get(r.key));else render();return r;}catch(e){$('[data-dialog-status]').textContent=e.message;}}
  $('[data-detail-apply]').onclick=()=>{const r=applyDetails();if(r&&editQueue.length)openDetails(editQueue.shift());};$('[data-detail-save]').onclick=async()=>{const r=applyDetails();if(r){await saveRows([r],'save');if(editQueue.length)openDetails(editQueue.shift());}};$('[data-detail-publish]').onclick=async()=>{const r=applyDetails();if(r)await saveRows([r],'publish');};
  $('[data-detail-unpublish]').onclick=async()=>{const r=detailRow();if(!r||!publishable())return;if(!confirm('Unpublish this activity? It will leave the public calendar and return to Pending.'))return;dialog.close();await saveRows([r],'unpublish');};
  $('[data-detail-archive]').onclick=async()=>{const r=detailRow();if(!r||!canEdit(r))return;if(!r.id){rows=rows.filter(x=>x!==r);dialog.close();render();return;}dialog.close();await saveRows([r],'archive');};
@@ -515,7 +525,14 @@ const signup=signups.find(x=>x.id===$('[data-detail-signup]').value&&x.auxiliary
  });
  $('[data-detail-host]').addEventListener('change',updateRoomSuggestion);
  $('[data-detail-location]').addEventListener('input',updateRoomSuggestion);
- function openDetails(r){detailKey=r.key;window.detailEventKey=r.key;
+ let detailDefault;
+ for(const key of ['org','host','start','end','all-day'])$('[data-detail-'+key+']').addEventListener('change',()=>{
+  const field=k=>$('[data-detail-'+k+']'),row=detailRow();
+  if(!row)return;
+  const copy=assign({...row,autoRoom:detailDefault,location:field('location').value,start:field('start').value,end:field('end').value,is_all_day:field('all-day').checked,auxiliary_slug:field('org').value,audience_name:field('host').value});
+  field('location').value=copy.location;detailDefault=copy.autoRoom;
+ });
+ function openDetails(r){detailDefault=r.autoRoom;detailKey=r.key;window.detailEventKey=r.key;
   $('[data-event-flyer]').value='';
   $('[data-event-flyer]').disabled=!canEdit(r);
   const flyerLink=$('[data-current-flyer]');
@@ -523,7 +540,7 @@ const signup=signups.find(x=>x.id===$('[data-detail-signup]').value&&x.auxiliary
   flyerLink.removeAttribute('href');
   try{if(r.flyer_url){flyerLink.href=safeLink(r.flyer_url);flyerLink.hidden=false;}}catch{}
 fillHosts(r);$('[data-invited]').innerHTML=AUDIENCES.map(([value,label])=>`<label><input type="checkbox" value="${esc(value)}" ${(r.invited_audiences||[]).includes(value)?'checked':''} ${canEdit(r)?'':'disabled'}>${esc(label)}</label>`).join('');$('[data-detail-unpublish]').hidden=!publishable()||r.status!=='published';$('[data-detail-name]').value=r.title;$('[data-detail-location]').value=r.location;$('[data-detail-org]').innerHTML=orgs.filter(o=>allowedOrg(o)||o.slug===r.auxiliary_slug).map(o=>`<option value="${esc(o.slug)}" ${o.slug===r.auxiliary_slug?'selected':''}>${esc(o.name)}</option>`).join('');$('[data-detail-org]').disabled=!canEdit(r);$('[data-detail-save]').hidden=!canEdit(r);$('[data-detail-publish]').hidden=!canEdit(r)||!publishable();$('[data-detail-title]').textContent=(r.title||'New activity')+(r.source_name?' · '+r.source_name+' (imported)':'')+(rowStatus(r)==='Closed'?' · '+closedReason(r):'');$('[data-description]').value=r.description;$('[data-detail-start]').value=r.start;$('[data-detail-end]').value=r.end;$('[data-detail-all-day]').checked=!!r.is_all_day;$('[data-detail-archive]').hidden=!canEdit(r);$('[data-detail-archive]').textContent=r.id?'Archive':'Remove row';$('[data-detail-signup]').innerHTML='<option value="">Custom link / none</option>'+signups.filter(x=>x.auxiliary_slug===r.auxiliary_slug).map(x=>`<option value="${esc(x.id)}" ${r.signup_id===x.id||r.action_url.endsWith('/signup.html?slug='+x.slug)?'selected':''}>${esc(x.title)}</option>`).join('');$('[data-detail-signup]').disabled=!canEdit(r);$('[data-url]').value=r.action_url;$('[data-label]').value=r.action_label;for(const input of dialog.querySelectorAll('textarea,input'))input.disabled=!canEdit(r);$('[data-detail-apply]').hidden=!canEdit(r);$('[data-dialog-status]').textContent='';showDuplicates();updateRoomSuggestion();dialog.showModal();dialog.scrollTop=0;const inv=dialog.querySelector('.activity-invitations');inv.open=false;const summary=()=>inv.querySelector('summary').textContent='Who is invited? ('+inv.querySelectorAll('input:checked').length+')';inv.onchange=summary;summary();document.querySelector("#roomResult").textContent="";}
- function makeRow(date=''){const [filterOrg,subgroup]=$('[data-org]').value.split('|');const org=member.role==='editor'?member.auxiliary_slug:filterOrg||member.auxiliary_slug||orgs.filter(allowedOrg)[0]?.slug;const r={key:crypto.randomUUID(),title:'',start:date?date+'T19:00':'',end:'',auxiliary_slug:org,audience_name:filterOrg===org?subgroup||'':'',is_all_day:false,description:'',action_url:'',action_label:'',location:roomSuggestion(roomDefaults,org),status:'submitted',dirty:false,message:''};return r;}
+ function makeRow(date=''){const [filterOrg,subgroup]=$('[data-org]').value.split('|');const org=member.role==='editor'?member.auxiliary_slug:filterOrg||member.auxiliary_slug||orgs.filter(allowedOrg)[0]?.slug;const r={key:crypto.randomUUID(),title:'',start:date?date+'T19:00':'',end:'',auxiliary_slug:org,audience_name:filterOrg===org?subgroup||'':'',is_all_day:false,description:'',action_url:'',action_label:'',location:'',status:'submitted',dirty:false,message:''};return r;}
  function addRow(date){const row=makeRow(date);rows.unshift(row);return row;}
  function renderCalendar(){
   $('[data-month-title]').textContent=month.toLocaleDateString('en-US',{month:'long',year:'numeric'});
@@ -590,7 +607,7 @@ fillHosts(r);$('[data-invited]').innerHTML=AUDIENCES.map(([value,label])=>`<labe
  function refreshBulkRow(entry) {
   const {row, box} = entry;
 
-  for (const field of box.querySelectorAll('[name]')) field.value = row[field.name] || '';
+  for (const field of box.querySelectorAll('[name]')) field.value = field.name==='auxiliary_slug'?[row.auxiliary_slug,row.audience_name].filter(Boolean).join('|'):row[field.name] || '';
   box.querySelector('[name=location]').placeholder = roomSuggestion(roomDefaults,row.auxiliary_slug,row.audience_name) || 'Location';
  }
  window.previewRows=()=>rows;
@@ -733,13 +750,13 @@ fillHosts(r);$('[data-invited]').innerHTML=AUDIENCES.map(([value,label])=>`<labe
  }
  function bulkRow(original) {
   const row = original ? structuredClone(original) : makeRow();
-  if (!original) row.location = roomSuggestion(roomDefaults,row.auxiliary_slug,row.audience_name);
+  if (!original) assign(row);
   const box = document.createElement('div');
   box.className = 'activity-bulk-row';
-  box.innerHTML = `<label>Activity<input name="title" maxlength="200"></label>
+  box.innerHTML = `<span class="rowIndex">${batch.size+1}</span><label>Activity<input name="title" maxlength="200"></label>
    <label>Start (Eastern)<input name="start" type="datetime-local"></label>
    <label>End (Eastern)<input name="end" type="datetime-local"></label>
-   <label>Organization<select name="auxiliary_slug">${orgs.filter(allowedOrg).map(o => `<option value="${esc(o.slug)}">${esc(o.name)}</option>`).join('')}</select></label>
+   <label>Host<select name="auxiliary_slug">${orgs.filter(allowedOrg).map(o=>['',...(HOST_GROUPS[o.slug]||[])].map(g=>`<option value="${esc(o.slug+(g?'|'+g:''))}">${esc(o.name+(g?' / '+g:''))}</option>`).join('')).join('')}</select></label>
    
    <label>Location / notes<input name="location" maxlength="2000" list="meetinghouseRoomChoices"></label>
    <button type="button" class="button secondary">Details</button>`;
@@ -750,13 +767,13 @@ fillHosts(r);$('[data-invited]').innerHTML=AUDIENCES.map(([value,label])=>`<labe
    const field = e.target.name;
    if (!field) return;
    if (field === 'auxiliary_slug') {
-    const autoRoom = roomSuggestion(roomDefaults,row.auxiliary_slug,row.audience_name);
-    row.auxiliary_slug = e.target.value;
-    row.audience_name = '';
-    if (row.location === autoRoom) row.location = roomSuggestion(roomDefaults,row.auxiliary_slug);
+    [row.auxiliary_slug,row.audience_name='']=e.target.value.split('|');
     if (row.signup_id) {row.signup_id=null;row.action_url='';row.action_label='';}
     refreshBulkRow(entry);
    } else row[field] = e.target.value;
+   if(['auxiliary_slug','start','end'].includes(field)){
+    assign(row);box.querySelector('[name=location]').value=row.location;
+   }
    box.removeAttribute('data-invalid');
   });
   box.querySelector('button').onclick = () => {
@@ -764,7 +781,13 @@ fillHosts(r);$('[data-invited]').innerHTML=AUDIENCES.map(([value,label])=>`<labe
    openDetails(row);
    for (const action of ['save','publish','archive','unpublish']) $('[data-detail-'+action+']').hidden = true;
   };
-  addHandles(box);attach(box.querySelector('[name=location]'),()=>({targets:[row],rows:combined([...batch.values()].map(x=>x.row))}));$('[data-bulk-rows]').append(box);
+  box.addEventListener('keydown',e=>{
+   if(e.key!=='Enter'||!e.target.name)return;
+   e.preventDefault();
+   const next=e.shiftKey?box.previousElementSibling:box.nextElementSibling;
+   next?.querySelector('[name="'+e.target.name+'"]')?.focus();
+  });
+  addHandles(box);attach(box.querySelector('[name=location]'),()=>({targets:[row],rows:combined([...batch.values()].map(x=>x.row))}));box.querySelector('.browseRooms').textContent='Rooms';$('[data-bulk-rows]').append(box);
  }
  $('[data-review]').onclick=()=>{
   const seen=new Set(),pairs=[];
@@ -963,7 +986,7 @@ fillHosts(r);$('[data-invited]').innerHTML=AUDIENCES.map(([value,label])=>`<labe
   $('[data-bulk-more]').hidden = Boolean(selected);
   $('[data-bulk-apply]').textContent = selected ? 'Apply changes to report' : 'Add all to report';
   if (selected) selected.forEach(r=>bulkRow(r));
-  else for (let i=0;i<5;i++) bulkRow();
+  else for (let i=0;i<10;i++) bulkRow();
   bulk.showModal();
  };
  $('[data-add]').onclick = () => openBatch();
@@ -975,6 +998,8 @@ fillHosts(r);$('[data-invited]').innerHTML=AUDIENCES.map(([value,label])=>`<labe
 
    const fields = ['title','start','end','auxiliary_slug','audience_name','location','description','action_url','action_label','signup_id','is_all_day'];
    if (!fields.some(k => (row[k] || '') !== (initial[k] || '')) && JSON.stringify(row.invited_audiences || []) === JSON.stringify(initial.invited_audiences || [])) continue;
+   if(!original&&!row.title.trim()&&!row.start&&!row.description)continue;
+   assign(row);
    try { payload(row); } catch (error) {
     box.dataset.invalid = 'true';
     $('[data-bulk-status]').textContent = 'Row '+(Array.from(box.parentNode.children).indexOf(box)+1)+': '+error.message;

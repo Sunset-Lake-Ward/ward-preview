@@ -1,5 +1,5 @@
 const orgs=['Ward Wide','Young Men','Young Women','Relief Society','Elders Quorum','Primary','Ward Missionaries','Sunday School'].map((name,i)=>({name,slug:i?name.toLowerCase().replaceAll(' ','-'):'ward'}));
-const events=[['Community game night',0,'Gym'],['Quorum basketball',1,'Gym','Deacons Quorum'],['Activity Days • Art night',5,'Primary Room','Activity Days 1'],['Family history workshop',2,'Room 104'],['Service project',6,'Pavilion'],['Bread making',3,'Kitchen'],['Youth planning night',1,'Room 102','Teachers Quorum'],['Ward potluck',0,'Gym']].map(([title,n,location,audience_name],i)=>{
+const events=[['Community game night',0,'Gym'],['Quorum basketball',1,'Gym','Deacons Quorum'],['Activity Days • Art night',5,'Primary Room','Activity Days 1'],['Family history workshop',2,'Room 104'],['Service project',6,'Pavilion'],['Bread making',3,'Kitchen'],['Youth planning night',1,'Room 108','Teachers Quorum'],['Ward potluck',0,'Gym']].map(([title,n,location,audience_name],i)=>{
 const d=new Date();d.setDate(d.getDate()+((3-d.getDay()+7)%7||7)+[0,0,0,7,10,13,14,17][i]);const date=d.toLocaleDateString('sv-SE');
 const offset=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',timeZoneName:'shortOffset'}).format(new Date(date+'T23:00Z')).endsWith('GMT-4')?'-04:00':'-05:00';
 return {id:i?'event'+i:'night',title,location,auxiliary_slug:orgs[n].slug,audience_name,starts_at:date+'T19:00:00'+offset,ends_at:date+'T20:00:00'+offset,status:i===4||i===6?'submitted':'published',visibility:'public',invited_audiences:[]}
@@ -14,6 +14,11 @@ orgs.splice(0,orgs.length,...saved);
 for(const ev of events)if(ev.audience_name)ev.audience_name=orgs.find(o=>o.slug===ev.auxiliary_slug).groups[defaults[ev.auxiliary_slug].indexOf(ev.audience_name)];
 const seeds=[['young-men',0,'Gym',3,[]],['primary',0,'Primary Room',3,[1,3]],['primary',1,'Room 104',3,[1,3]],['relief-society',-1,'Relief Society Room',0,[2,4]]].map(([org,sub,room,day,weeks],id)=>({id:String(id),org,sub,room,day,weeks,start:day?'19:00':'11:00',end:day?'20:00':'12:00',from:'2026-01-01',until:'',mode:weeks.length?'Monthly':'Weekly'}));
 const rules=JSON.parse(localStorage.getItem('wardPreviewRooms2')||'null')||seeds;
+if(!localStorage.getItem('wardPlanner13')){
+ if(!rules.some(x=>x.org==='young-men'&&x.sub===2))rules.push({id:'priests-example',org:'young-men',sub:2,room:'Room 102',day:3,weeks:[2],start:'19:00',end:'20:00',from:'2026-12-28',until:'',mode:'Monthly'});
+ localStorage.setItem('wardPreviewRooms2',JSON.stringify(rules));
+ localStorage.setItem('wardPlanner13','1');
+}
 function occurs(x,d){
  if(d<x.from||x.until&&d>x.until)return false;
  const dt=new Date(d+'T12:00:00Z'),n=dt.getUTCDate();
