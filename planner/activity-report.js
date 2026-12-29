@@ -1,4 +1,4 @@
-import {plannerDesk} from './planner-desk.mjs?v=reminders24';
+import {plannerDesk} from './planner-desk.mjs?v=select25';
 import {assign as standing,schedule} from './assignment-defaults.mjs?v=14';
 import {browse,attach,setRooms} from './ward-picker.mjs?v=roster23';
 import {unavailable} from './ward-catalog.mjs';

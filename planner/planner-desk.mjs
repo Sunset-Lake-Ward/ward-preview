@@ -8,20 +8,29 @@ async function mountReminders({request,tools,grid,search,org,edits,name}){
  const demo=mode==='practice'||mode==='preview',blocked=mode==='offline';
  const table=grid.querySelector('table'),head=table.rows[0];
  const date=x=>x?new Date(x).toLocaleDateString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',year:'numeric'}):'Never';
- for(const title of ['Status','Last sign-in','Last reminder (ET)','Reminder'])head.append(el('th',title));
+ for(const title of ['Status','Last sign-in','Send reminder'])head.append(el('th',title));
  const linked=new Map([...table.rows].slice(1).map(r=>[r.cells[2].textContent.trim().toLowerCase(),r]));
  const entries=[];
  const confirmBox=el('dialog');confirmBox.className='wardDesk';confirmBox.style.cssText='width:min(94vw,540px);max-height:84vh;overflow:auto;padding:18px';tools.after(confirmBox);
  const modeText=demo?'Simulation only. No email will be sent. ':blocked?'Email is not configured. ':'';
- const bulk=btn('Review reminders',()=>review(eligible()));tools.append(bulk);
+ const bulk=btn('Review reminders',()=>review(chosenRows()));tools.append(bulk);
  function eligible(){return entries.filter(e=>!e.tr.hidden&&!e.p.login&&!e.p.recent)}
+ const all=el('input');all.type='checkbox';all.setAttribute('aria-label','Select all eligible leaders');head.lastElementChild.prepend(all,' ');
+ const chosenRows=()=>eligible().filter(e=>e.action.checked);
+ all.onchange=()=>{const checked=all.checked;for(const e of eligible()){e.action.checked=checked;e.action.onchange()}counts()};
  let busy=false;
- function counts(){const n=eligible().length;bulk.disabled=busy||blocked||!n;bulk.textContent='Review reminders ('+n+')';note.textContent=modeText+n+' visible leaders have no sign-in and are eligible. Reminders are limited to one per address every 24 hours.'}
+ function counts(){
+ const n=chosenRows().length,total=eligible().length;
+ all.checked=n>0&&n===total;all.indeterminate=n>0&&n<total;all.disabled=busy||blocked||!total;
+ bulk.disabled=busy||blocked||!n;bulk.textContent='Review reminders ('+n+')';
+ note.textContent=modeText+'Select leaders who have never signed in. One reminder per address every 24 hours.'
+ }
  function paint(e){
- const {p,status,last,action}=e;
- status.textContent=p.pending?'Pending access':p.login?'Signed in':'Never signed in';
- last.textContent=date(p.last_sent);action.disabled=blocked||busy||p.recent;action.textContent=p.recent?(e.result||'Recent'):p.login?'Send sign-in instructions':'Remind';
- if(p.recent)action.title='A reminder was sent or attempted within 24 hours.'
+ const {p,status,cell,action}=e;
+ status.textContent=p.login?'Signed in':p.pending?'Pending access':'Never signed in';
+ if(p.login){cell.replaceChildren();return}
+ if(p.recent){cell.textContent=e.result||'Recent';cell.title='A reminder was sent or attempted within 24 hours.';return}
+ action.disabled=blocked||busy;cell.replaceChildren(action)
  }
  function review(list){
  if(busy||!list.length)return;
@@ -56,7 +65,7 @@ async function mountReminders({request,tools,grid,search,org,edits,name}){
  for(const p of rows){
  let tr=linked.get(p.email);
  if(!tr){tr=table.insertRow();tr.dataset.org=p.org||'';for(const val of [p.label,'',p.email,p.level,name(p.org),'','',''])tr.insertCell().textContent=val||''}
- const e={tr,p,status:tr.insertCell()};tr.insertCell().textContent=date(p.login);e.last=tr.insertCell();e.action=btn('',()=>review([e]));tr.insertCell().append(e.action);entries.push(e);paint(e)
+ const e={tr,p,status:tr.insertCell()};tr.insertCell().textContent=date(p.login);e.cell=tr.insertCell();e.cell.style.textAlign='center';e.action=el('input');e.action.type='checkbox';e.action.setAttribute('aria-label','Remind '+(p.label||p.email));e.action.style.cssText='appearance:none;min-width:20px;width:20px;height:20px;min-height:20px;padding:0;border:2px solid #457671;border-radius:50%;cursor:pointer;background:white';e.action.onchange=()=>{e.action.style.background=e.action.checked?'radial-gradient(circle,#12635d 52%,white 55%)':'white';counts()};entries.push(e);paint(e)
  }
  search.addEventListener('input',counts);org.addEventListener('change',counts);search.oninput();counts()
  }catch{note.textContent='Sign-in history unavailable. Reopen Access & Settings to retry.'}
