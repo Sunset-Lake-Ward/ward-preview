@@ -1,4 +1,67 @@
-export function plannerDesk({panel,checkRoom,call,changeLeader,issueCode,groups,orgs,rows,resume,review}){
+async function mountReminders({request,tools,grid,search,org,edits,name}){
+ const el=(tag,value)=>{const n=document.createElement(tag);n.textContent=value??'';return n};
+ const btn=(label,fn)=>{const b=el('button',label);b.type='button';b.onclick=fn;return b};
+ const note=el('div','Checking sign-ins…');note.setAttribute('role','status');tools.after(note);
+ try{
+ const {rows,mode}=await request({action:'list'});
+ if(!tools.isConnected)return;
+ const demo=mode==='practice'||mode==='preview',blocked=mode==='offline';
+ const table=grid.querySelector('table'),head=table.rows[0];
+ const date=x=>x?new Date(x).toLocaleDateString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',year:'numeric'}):'Never';
+ for(const title of ['Status','Last sign-in','Last reminder (ET)','Reminder'])head.append(el('th',title));
+ const linked=new Map([...table.rows].slice(1).map(r=>[r.cells[2].textContent.trim().toLowerCase(),r]));
+ const entries=[];
+ const confirmBox=el('dialog');confirmBox.className='wardDesk';confirmBox.style.cssText='width:min(94vw,540px);max-height:84vh;overflow:auto;padding:18px';tools.after(confirmBox);
+ const modeText=demo?'Simulation only. No email will be sent. ':blocked?'Email is not configured. ':'';
+ const bulk=btn('Review reminders',()=>review(eligible()));tools.append(bulk);
+ function eligible(){return entries.filter(e=>!e.tr.hidden&&!e.p.login&&!e.p.recent)}
+ let busy=false;
+ function counts(){const n=eligible().length;bulk.disabled=busy||blocked||!n;bulk.textContent='Review reminders ('+n+')';note.textContent=modeText+n+' visible leaders have no sign-in and are eligible. Reminders are limited to one per address every 24 hours.'}
+ function paint(e){
+ const {p,status,last,action}=e;
+ status.textContent=p.pending?'Pending access':p.login?'Signed in':'Never signed in';
+ last.textContent=date(p.last_sent);action.disabled=blocked||busy||p.recent;action.textContent=p.recent?(e.result||'Recent'):p.login?'Send sign-in instructions':'Remind';
+ if(p.recent)action.title='A reminder was sent or attempted within 24 hours.'
+ }
+ function review(list){
+ if(busy||!list.length)return;
+ if(edits.size){note.textContent='Save or undo permission changes before sending reminders.';return}
+ const selected=list.map(e=>{const box=el('input');box.type='checkbox';box.checked=true;const label=el('label');label.append(box,' '+(e.p.label||e.p.email)+' · '+e.p.email);return {e,box,label}});
+ const feedback=el('p');feedback.setAttribute('role','status');
+ const cancel=btn('Cancel',()=>confirmBox.close());
+ const send=btn('',async()=>{
+ if(busy)return;
+ const chosen=selected.filter(s=>s.box.checked);if(!chosen.length)return;
+ busy=true;send.disabled=true;cancel.disabled=true;selected.forEach(s=>s.box.disabled=true);
+ const results=[];
+ for(const {e,label} of chosen){
+ feedback.textContent='Processing '+(results.length+1)+' of '+chosen.length;
+ let state='unknown';
+ try{state=demo?'simulated':(await request({action:'send',email:e.p.email,login:e.p.login,org:e.p.org})).state}catch{}
+ results.push(state);
+ if(['sent','simulated'].includes(state))e.p.last_sent=new Date().toISOString();
+ e.p.recent=state!=='failed';e.result=({sent:'Sent',simulated:'Simulated',skipped:'Skipped',unknown:'Check status'})[state]||'Check status';
+ label.append(' · '+(state==='failed'?'Failed':e.result))
+ }
+ busy=false;entries.forEach(paint);counts();
+ const ok=results.filter(x=>['sent','simulated'].includes(x)).length;
+ feedback.textContent=ok+' of '+results.length+(demo?' simulated.':' accepted for sending.')+(ok<results.length?' Review the individual results before retrying.':'');
+ cancel.disabled=false;cancel.textContent='Done';send.remove()
+ });
+ const tally=()=>{const n=selected.filter(s=>s.box.checked).length;send.disabled=!n;send.textContent=(demo?'Simulate ':'Send ')+n+' reminder'+(n===1?'':'s')};
+ selected.forEach(s=>s.box.onchange=tally);tally();
+ confirmBox.oncancel=e=>{if(busy)e.preventDefault()};
+ confirmBox.replaceChildren(el('h3','Review reminders'),el('p',modeText+'Each person receives individual sign-in instructions. Access permissions stay the same.'),...selected.map(s=>s.label),feedback,cancel,send);confirmBox.showModal()
+ }
+ for(const p of rows){
+ let tr=linked.get(p.email);
+ if(!tr){tr=table.insertRow();tr.dataset.org=p.org||'';for(const val of [p.label,'',p.email,p.level,name(p.org),'','',''])tr.insertCell().textContent=val||''}
+ const e={tr,p,status:tr.insertCell()};tr.insertCell().textContent=date(p.login);e.last=tr.insertCell();e.action=btn('',()=>review([e]));tr.insertCell().append(e.action);entries.push(e);paint(e)
+ }
+ search.addEventListener('input',counts);org.addEventListener('change',counts);search.oninput();counts()
+ }catch{note.textContent='Sign-in history unavailable. Reopen Access & Settings to retry.'}
+}
+export function plannerDesk({request,panel,checkRoom,call,changeLeader,issueCode,groups,orgs,rows,resume,review}){
  const el=(tag,value)=>{const x=document.createElement(tag);if(value!=null)x.textContent=value;return x};
  const dialog=el('dialog'),launch=el('button','Room requests'),msg=el('p'),content=el('div'),tabs=el('div');
  launch.type='button';launch.className='button secondary';
@@ -190,6 +253,7 @@ export function plannerDesk({panel,checkRoom,call,changeLeader,issueCode,groups,
     }
    }),inactive);
    const row=table(['Leader','Edit / remove','Email','Role','Organization','Publish activities','Resolve conflicts','Manage access']);
+   const grid=content.lastElementChild;
    function openLeader(p,restore=false){
     if(edits.size)throw Error('Save or undo permission changes first.');
     editor.replaceChildren();const form=el('div');form.className='fields';
@@ -229,6 +293,7 @@ export function plannerDesk({panel,checkRoom,call,changeLeader,issueCode,groups,
     for(const b of [pub,resolve,manager])b.onchange=()=>{tr.style.background='#fff3d2';edits.set(p.id,{id:p.id,kind:p.kind==='President'?'President':resolve.checked?'Presidency member':'None',delegate:resolve.checked,manage:manager.checked,publish:pub.checked})}
    }
    search.oninput=org.onchange=()=>content.querySelectorAll('tr[data-org]').forEach(tr=>tr.hidden=!!(org.value&&org.value!==tr.dataset.org)||!tr.textContent.toLowerCase().includes(search.value.toLowerCase()));
+   mountReminders({request,tools,grid,search,org,edits,name});
    content.append(button('Save changes',async()=>{for(const args of edits.values())await call('access',args);await refresh(true);msg.textContent='Permissions saved.'}),button('Undo changes',draw));
   }else if(tab==='Youth & Page Managers'){
    content.append(el('h3','Youth presidency access'),el('p','Hosts and co-hosts may submit plans. Invitations are read-only.'));

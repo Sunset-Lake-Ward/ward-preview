@@ -1,4 +1,4 @@
-import {plannerDesk} from './planner-desk.mjs?v=roster23';
+import {plannerDesk} from './planner-desk.mjs?v=reminders24';
 import {assign as standing,schedule} from './assignment-defaults.mjs?v=14';
 import {browse,attach,setRooms} from './ward-picker.mjs?v=roster23';
 import {unavailable} from './ward-catalog.mjs';
@@ -105,7 +105,7 @@ function setup(){
    browse({lookup:true,targets:[{start:day.value+'T'+begin.value,end:day.value+'T'+finish.value,auxiliary_slug:'__lookup__'}],rows});
   };d.showModal()
  }
- const desk=plannerDesk({panel,checkRoom,call,
+ const desk=plannerDesk({panel,checkRoom,call,request:async()=>({mode:'preview',rows:model.people.map(p=>({label:p.name,email:p.email.toLowerCase(),org:p.org,level:p.role,login:p.id==='demo'?new Date().toISOString():null}))}),
  changeLeader:(op,args={})=>api('rpc/planner_leader_change',{method:'POST',body:{op,args}}),
  issueCode:async()=>{throw Error('Codes are disabled in the public preview.')},groups:HOST_GROUPS,orgs:()=>orgs,rows:()=>rows,resume(t){
   const b=t.body;let r=b.id?rows.find(x=>x.id===b.id):rows.find(x=>!x.id&&x.ticket===t.id);
